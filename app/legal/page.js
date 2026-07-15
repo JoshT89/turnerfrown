@@ -267,7 +267,7 @@ export default function Legal() {
 
           {/* Footer */}
           <div className="text-center py-8 space-y-4">
-            <div className="flex justify-center gap-4">
+            <div className="flex flex-wrap justify-center gap-4">
               <Link href="/privacy-policy">
                 <Button variant="outline">
                   Privacy Policy

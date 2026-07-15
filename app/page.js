@@ -59,6 +59,7 @@ export default function Home() {
                   alt="Turner Frown Logo"
                   width={50}
                   height={50}
+                  priority
                   className="rounded animate-bounce-gentle"
                 />
                 <p className="text-xl lg:text-2xl font-semibold uppercase tracking-wide">
@@ -69,6 +70,7 @@ export default function Home() {
                   alt="Turner Frown Logo"
                   width={50}
                   height={50}
+                  priority
                   className="rounded animate-bounce-gentle"
                 />
               </div>

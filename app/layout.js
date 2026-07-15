@@ -9,6 +9,10 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata = {
   title: 'Turner Frown - Men\'s Wellness Platform',
   description: 'Transform your mindset, elevate your health. A positive, professional platform for men to access reliable content on mental health, diet, and fitness.',
+  icons: {
+    icon: '/tflogo.png',
+    apple: '/tflogo.png',
+  },
 };
 
 export default function RootLayout({ children }) {

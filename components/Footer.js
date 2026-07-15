@@ -14,7 +14,7 @@ export default function Footer() {
     switch (pathname) {
       case '/fitness':
         return {
-          bg: 'bg-gradient-to-r from-yellow-400 to-orange-500',
+          bg: 'bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500',
           text: 'text-white',
           hover: 'hover:text-yellow-200',
           border: 'border-yellow-300'
@@ -28,17 +28,17 @@ export default function Footer() {
         };
       case '/mental-health':
         return {
-          bg: 'bg-gradient-to-r from-teal-600 to-purple-600',
+          bg: 'bg-gradient-to-r from-purple-600 via-blue-600 to-teal-600',
           text: 'text-white',
-          hover: 'hover:text-teal-200',
-          border: 'border-teal-300'
+          hover: 'hover:text-purple-200',
+          border: 'border-purple-300'
         };
       case '/events':
         return {
-          bg: 'bg-gradient-to-r from-blue-600 to-purple-600',
+          bg: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600',
           text: 'text-white',
-          hover: 'hover:text-blue-200',
-          border: 'border-blue-300'
+          hover: 'hover:text-indigo-200',
+          border: 'border-indigo-300'
         };
       default:
         return {
@@ -144,4 +144,4 @@ export default function Footer() {
       </div>
     </footer>
   );
-} 
+}
