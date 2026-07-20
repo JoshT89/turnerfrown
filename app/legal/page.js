@@ -50,7 +50,7 @@ export default function Legal() {
               </p>
               <div className="space-y-2">
                 <p className="text-red-700">
-                  <strong>What we are:</strong> A personal platform sharing Josh's experiences and journey
+                  <strong>What we are:</strong> A personal platform sharing Josh&apos;s experiences and journey
                 </p>
                 <p className="text-red-700">
                   <strong>What we are NOT:</strong> Medical professionals, therapists, or certified trainers
@@ -75,8 +75,7 @@ export default function Legal() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p>
-                We have created comprehensive legal documents to ensure transparency and compliance 
-                with UK laws. Please review these documents carefully:
+                These pages explain how this personal blog works, how to contact us, and the limits of its content.
               </p>
               
               <div className="grid md:grid-cols-3 gap-4">
@@ -129,11 +128,11 @@ export default function Legal() {
                 <div className="border-l-4 border-green-500 pl-4">
                   <h4 className="font-semibold text-green-700">✅ What We Do Right</h4>
                   <ul className="list-disc list-inside space-y-1 text-green-700 ml-4 mt-2">
-                    <li>Comply with UK GDPR and Data Protection Act 2018</li>
+                    <li>Explain the data and browser storage this site currently uses</li>
                     <li>Provide clear disclaimers about our limitations</li>
                     <li>Respect user privacy and cookie preferences</li>
                     <li>Offer transparent information about our services</li>
-                    <li>Include appropriate liability limitations</li>
+                    <li>Link to the relevant policies in one place</li>
                   </ul>
                 </div>
                 
@@ -149,7 +148,7 @@ export default function Legal() {
                 </div>
                 
                 <div className="border-l-4 border-red-500 pl-4">
-                  <h4 className="font-semibold text-red-700">🚨 What We're NOT</h4>
+                  <h4 className="font-semibold text-red-700">🚨 What We&apos;re NOT</h4>
                   <ul className="list-disc list-inside space-y-1 text-red-700 ml-4 mt-2">
                     <li>Medical professionals or healthcare providers</li>
                     <li>Licensed therapists or mental health counselors</li>
@@ -203,7 +202,7 @@ export default function Legal() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-red-800 font-semibold">
-                If you're experiencing a mental health crisis, please seek immediate professional help:
+                If you&apos;re experiencing a mental health crisis, please seek immediate professional help:
               </p>
               
               <div className="grid md:grid-cols-2 gap-4">
@@ -249,7 +248,7 @@ export default function Legal() {
               
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p><strong>Contact:</strong> Josh (Turner Frown)</p>
-                <p><strong>Email:</strong> [josh@turnerfrown.co.uk]</p>
+                <p><strong>Email:</strong> <a className="text-blue-600 hover:underline" href="mailto:josh@turnerfrown.co.uk">josh@turnerfrown.co.uk</a></p>
                 <p><strong>Website:</strong> turnerfrown.co.uk</p>
               </div>
               

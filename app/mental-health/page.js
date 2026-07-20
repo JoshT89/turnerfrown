@@ -208,7 +208,7 @@ export default function MentalHealthPage() {
               The 5-Step Transformation
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              This is the exact roadmap I used to transform my mental health. Follow it step by step.
+              These are approaches I found helpful in my own life. Take what is useful and seek professional support when you need it.
             </p>
           </div>
 
@@ -274,14 +274,14 @@ export default function MentalHealthPage() {
       </section>
 
       {/* Call to Action */}
-      <section className="py-20 bg-gradient-to-r from-teal-600 to-purple-600 text-white">
+      <section className="py-20 bg-gradient-to-r from-purple-600 via-blue-600 to-teal-600 text-white">
         <div className="container mx-auto px-4 text-center">
           <div className={`max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
               Your Transformation Starts Now
             </h2>
             <p className="text-xl mb-8 opacity-90">
-              You have everything you need to turn your mental health around. The only question is: will you start today?
+              A small next step can make a difference. Choose support that feels right for you.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-100 font-bold px-8 py-4 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200" onClick={scrollToStep1}>

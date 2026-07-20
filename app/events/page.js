@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, MapPin, Users, Clock, Zap, Star, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Users, Clock, Zap, Star } from 'lucide-react';
 
 export default function EventsPage() {
   const [isVisible, setIsVisible] = useState(false);
@@ -139,10 +139,9 @@ export default function EventsPage() {
                 Share this platform with your friends, family, and anyone who might benefit. 
                 The more men we reach, the more events and meetups we can organise.
               </p>
-              <Button size="lg" className="bg-gradient-to-r from-yellow-400 to-purple-600 hover:from-yellow-500 hover:to-purple-700 text-white font-bold px-8 py-4 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200">
-                Join the Waitlist
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+              <p className="text-sm font-medium text-gray-700">
+                There is no waitlist or booking system yet. Future events will be announced on this page.
+              </p>
             </div>
           </div>
         </div>
@@ -236,7 +235,7 @@ export default function EventsPage() {
               Every Man Counts
             </h2>
             <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              We're building this community one man at a time. Every share, every connection, every story matters.
+              We&apos;re building this community one man at a time. Every share, every connection, every story matters.
             </p>
           </div>
 
@@ -266,14 +265,9 @@ export default function EventsPage() {
             </h2>
             <p className="text-xl mb-8 opacity-90">
               Share this platform with men who need it. The more we grow, the more we can do together. 
-              Let's build something that actually helps.
+              Let&apos;s build something that actually helps.
             </p>
-            <div className="flex justify-center">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-purple-600 font-bold px-8 py-4 rounded-full">
-                Follow Updates
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </div>
+            <p className="text-sm opacity-80">Updates will be posted here when plans are confirmed.</p>
           </div>
         </div>
       </section>

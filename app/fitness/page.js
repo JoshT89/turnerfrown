@@ -44,7 +44,7 @@ export default function FitnessPage() {
       duration: "31:14",
       difficulty: "Intermediate",
       url: "https://www.youtube.com/watch?v=vjH7jcPbtfE",
-      description: "Build serious strength using just your bodyweight with these proven exercises."
+      description: "Try these bodyweight exercises at your own pace, adapting them to your ability."
     },
     {
       id: 3,

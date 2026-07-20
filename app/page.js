@@ -34,7 +34,7 @@ export default function Home() {
     {
       title: 'FITNESS',
       icon: Dumbbell,
-      description: 'Build strength, power, and confidence with proven workout routines',
+      description: 'Explore practical workout ideas and personal fitness experience',
       href: '/fitness',
       color: 'from-yellow-400 to-orange-500',
       delay: 'delay-300'
