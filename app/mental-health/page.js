@@ -25,17 +25,17 @@ export default function MentalHealthPage() {
       },
       {
         title: "The Turning Point",
-        content: "Everything changed when my mum introduced me to a life coach named Carmen. She was the first person in three years to tell me I wasn't broken—that what I was experiencing was normal and fixable. This validation was the breakthrough I needed. I began reading mental health books and returning to exercise. Most importantly, I developed a simple but effective coping mechanism: whenever a negative thought entered my mind, I would immediately recognise it as negative and replace it with something positive. Sometimes this meant simply repeating a positive word in my head to interrupt the spiral before it could take control.",
+        content: "Everything changed when my mum introduced me to a life coach named Carmen. She was the first person in three years to tell me I wasn't broken, and that what I was experiencing was normal and fixable. This validation was the breakthrough I needed. I began reading mental health books and returning to exercise. Most importantly, I developed a simple but effective coping mechanism: whenever a negative thought entered my mind, I would immediately recognise it as negative and replace it with something positive. Sometimes this meant simply repeating a positive word in my head to interrupt the spiral before it could take control.",
         emotion: "realization"
       },
       {
         title: "Building My Foundation",
-        content: "I immersed myself in mental health literature, finding immense relief in relatable information. I committed to exercising at least every other day and improving my nutrition. I was fortunate enough to retrain in software development, which not only gave me a career I enjoy but also enabled me to create this platform. Finding a supportive boss made an incredible difference. I incorporated cold showers into my morning routine and focused on eating well, but most importantly, I learnt to prioritise what makes me happy. In those early days, I kept myself busy with activities like cleaning, cooking, gardening, gaming, walks, learning and exercise—anything to keep my mind occupied. When negative thoughts surfaced, I acted quickly to replace them with positive alternatives.",
+        content: "I immersed myself in mental health literature, finding immense relief in relatable information. I committed to exercising at least every other day and improving my nutrition. I was fortunate enough to retrain in software development, which not only gave me a career I enjoy but also enabled me to create this platform. Finding a supportive boss made an incredible difference. I incorporated cold showers into my morning routine and focused on eating well, but most importantly, I learnt to prioritise what makes me happy. In those early days, I kept myself busy with activities like cleaning, cooking, gardening, gaming, walks, learning and exercise, anything to keep my mind occupied. When negative thoughts surfaced, I acted quickly to replace them with positive alternatives.",
         emotion: "progress"
       },
       {
         title: "The Transformation",
-        content: "Today, I wake up genuinely excited about life. The tools I learnt didn't just help me survive—they helped me thrive. Now I share these same strategies that essentially saved my life. Understanding the difference between depression and anxiety was crucial: depression typically involves uncontrollable thoughts about the past, whilst anxiety focuses on uncontrollable thoughts about the future. My advice is to reach out for help and support, and keep reaching until you find the right person. Surround yourself with positive people and learn to enjoy your own company—this is both key and incredibly powerful. Finally, step outside your comfort zone regularly, it builds confidence in ways you can't imagine.",
+        content: "Today, I wake up genuinely excited about life. The tools I learnt did not just help me survive, they helped me thrive. Now I share these same strategies that essentially saved my life. Understanding the difference between depression and anxiety was crucial: depression typically involves uncontrollable thoughts about the past, whilst anxiety focuses on uncontrollable thoughts about the future. My advice is to reach out for help and support, and keep reaching until you find the right person. Surround yourself with positive people and learn to enjoy your own company. This is both key and incredibly powerful. Finally, step outside your comfort zone regularly, it builds confidence in ways you can't imagine.",
         emotion: "triumph"
       }
     ]
@@ -97,7 +97,7 @@ export default function MentalHealthPage() {
     {
       step: 5,
       title: "Maintain and Grow",
-      description: "Mental health is not a destination—it's a lifestyle. Keep growing, keep improving, keep turning frowns around.",
+      description: "Mental health is ongoing. Keep growing, keep improving, and keep turning frowns around.",
       actionItems: [
         "Regular self-assessment",
         "Continue learning new strategies",

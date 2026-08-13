@@ -126,7 +126,7 @@ export default function Legal() {
             <CardContent className="space-y-4">
               <div className="space-y-4">
                 <div className="border-l-4 border-green-500 pl-4">
-                  <h4 className="font-semibold text-green-700">✅ What We Do Right</h4>
+                  <h4 className="font-semibold text-green-700">What This Site Covers</h4>
                   <ul className="list-disc list-inside space-y-1 text-green-700 ml-4 mt-2">
                     <li>Explain the data and browser storage this site currently uses</li>
                     <li>Provide clear disclaimers about our limitations</li>
@@ -137,7 +137,7 @@ export default function Legal() {
                 </div>
                 
                 <div className="border-l-4 border-orange-500 pl-4">
-                  <h4 className="font-semibold text-orange-700">⚠️ What You Should Know</h4>
+                  <h4 className="font-semibold text-orange-700">What You Should Know</h4>
                   <ul className="list-disc list-inside space-y-1 text-orange-700 ml-4 mt-2">
                     <li>All content is based on personal experience, not professional advice</li>
                     <li>We encourage you to use common sense and seek professional help</li>
@@ -148,7 +148,7 @@ export default function Legal() {
                 </div>
                 
                 <div className="border-l-4 border-red-500 pl-4">
-                  <h4 className="font-semibold text-red-700">🚨 What We&apos;re NOT</h4>
+                  <h4 className="font-semibold text-red-700">What This Site Is Not</h4>
                   <ul className="list-disc list-inside space-y-1 text-red-700 ml-4 mt-2">
                     <li>Medical professionals or healthcare providers</li>
                     <li>Licensed therapists or mental health counselors</li>

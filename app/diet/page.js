@@ -78,7 +78,7 @@ export default function DietPage() {
       prepTime: "25 min",
       servings: 4,
       difficulty: "Medium",
-      description: "A classic combination that builds champions. Simple, effective, and delicious with budget-friendly ingredients.",
+      description: "A simple, filling meal with budget-friendly ingredients.",
       ingredients: [
         { item: "Aldi Ashfield Farm Chicken Breast Fillets (650g)", amount: "400g", category: "Protein", price: "£3.99", pricePerServing: "£2.46" },
         { item: "Lidl Crownfield Couscous (500g)", amount: "200g", category: "Carbs", price: "£1.25", pricePerServing: "£0.50" },
@@ -305,7 +305,7 @@ export default function DietPage() {
               NUTRITION
             </h1>
             <p className="text-xl lg:text-2xl mb-8 opacity-90">
-              Fuel your body like the machine it is. Every meal is an opportunity to get stronger.
+              Straightforward food ideas for everyday life.
             </p>
             <div className="flex flex-wrap justify-center gap-4 text-lg">
               <div className="flex items-center gap-2">
@@ -318,7 +318,7 @@ export default function DietPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Users className="w-5 h-5" />
-                <span>Proven Results</span>
+                <span>Everyday Meals</span>
               </div>
             </div>
           </div>
@@ -333,7 +333,7 @@ export default function DietPage() {
               Nutrition Fundamentals
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Master these basics and watch your performance skyrocket.
+              A few straightforward food basics to keep in mind.
             </p>
           </div>
 
@@ -449,7 +449,7 @@ export default function DietPage() {
               Power Recipes
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Simple, effective meals that fuel champions. No complicated ingredients, just results. Used Aldi and Lidl ingredients
+              Simple meal ideas with no complicated ingredients. Used Aldi and Lidl ingredients
                as suggested by the Aldi and Lidl websites with rough prices. Use common sense when cooking or ask a professional. 
             </p>
           </div>
@@ -543,10 +543,10 @@ export default function DietPage() {
         <div className="container mx-auto px-4 text-center">
           <div className={`max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              Ready to Fuel Success?
+              Start With One Meal
             </h2>
             <p className="text-xl mb-8 opacity-90">
-              Your body is your vehicle to greatness. Start feeding it like the champion you are.
+              Start with a meal that works for your routine.
             </p>
             <Button 
               size="lg" 

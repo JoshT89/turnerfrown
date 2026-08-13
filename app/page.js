@@ -63,7 +63,7 @@ export default function Home() {
                   className="rounded animate-bounce-gentle"
                 />
                 <p className="text-xl lg:text-2xl font-semibold uppercase tracking-wide">
-                  Transform Your Mindset, Elevate Your Health
+                  Fitness, Food and Mental Wellbeing
                 </p>
                 <Image
                   src="/tflogo.png"
@@ -81,7 +81,7 @@ export default function Home() {
               </p>
               <Link href="/mental-health">
                 <Button size="lg" className="bg-white text-purple-600 hover:bg-gray-100 font-bold text-lg px-8 py-4 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200">
-                  Start Your Transformation
+                  Explore the Site
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
@@ -137,7 +137,7 @@ export default function Home() {
         <div className="container mx-auto px-4 text-center">
           <div className={`max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              Ready to Turn That Frown Around?
+              Start Where You Are
             </h2>
             <p className="text-xl mb-8 opacity-90">
               Join thousands of men who have already started their transformation journey. 

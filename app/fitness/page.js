@@ -191,7 +191,7 @@ export default function FitnessPage() {
               FITNESS
             </h1>
             <p className="text-xl lg:text-2xl mb-8 opacity-90">
-              Build the body and mindset of a champion. No gym? No problem.
+              Build strength and confidence. No gym needed.
             </p>
             <div className="flex flex-wrap justify-center gap-4 text-lg">
               <div className="flex items-center gap-2">
@@ -200,7 +200,7 @@ export default function FitnessPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Target className="w-5 h-5" />
-                <span>Proven Results</span>
+                <span>At-Home Options</span>
               </div>
               <div className="flex items-center gap-2">
                 <Users className="w-5 h-5" />
@@ -399,7 +399,7 @@ export default function FitnessPage() {
         <div className="container mx-auto px-4 text-center">
           <div className={`max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
             <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-              Ready to Transform Your Body?
+              Find a Routine That Suits You
             </h2>
             <p className="text-xl mb-8 opacity-90">
               Consistency beats perfection. Start with any routine above and commit to showing up every day.
