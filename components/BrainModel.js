@@ -1,202 +1,307 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Zap, ShieldCheck } from 'lucide-react';
+
+// Generate Fibonacci sphere vertices + nearby neural edges in pure 3D space
+function buildNeuralSphere(nodeCount = 56, maxEdgeDist = 0.72) {
+  const nodes = [];
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  for (let i = 0; i < nodeCount; i++) {
+    const y = 1 - (i / (nodeCount - 1)) * 2;
+    const radius = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i;
+    nodes.push({
+      x: Math.cos(theta) * radius,
+      y,
+      z: Math.sin(theta) * radius,
+      phase: i * 0.55,
+      isAmber: i % 3 === 0,
+    });
+  }
+
+  const edges = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const dz = nodes[i].z - nodes[j].z;
+      const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (dist <= maxEdgeDist) {
+        edges.push([i, j]);
+      }
+    }
+  }
+
+  return { nodes, edges };
+}
 
 export default function BrainModel() {
-  const mountRef = useRef(null);
-  const sceneRef = useRef(null);
-  const animationRef = useRef(null);
+  const canvasRef = useRef(null);
+  const modeRef = useRef('clarity');
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const [mode, setMode] = useState('clarity');
 
   useEffect(() => {
-    // Check if we're in the browser before importing Three.js
-    if (typeof window === 'undefined') return;
+    modeRef.current = mode;
+  }, [mode]);
 
-    let THREE;
-    let scene, camera, renderer, brain, synapses;
-    
-    const initThreeJS = async () => {
-      try {
-        // Dynamic import of Three.js to avoid SSR issues
-        THREE = await import('three');
-        
-        // Scene setup
-        scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x000000);
-        
-        // Camera setup
-        camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
-        camera.position.z = 5;
-        
-        // Renderer setup
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(400, 400);
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        
-        if (mountRef.current && !mountRef.current.firstChild) {
-          mountRef.current.appendChild(renderer.domElement);
-        }
-        
-        // Create brain-like geometry
-        const brainGeometry = new THREE.SphereGeometry(1.5, 32, 32);
-        
-        // Create materials
-        const brainMaterial = new THREE.MeshPhongMaterial({
-          color: 0xff69b4,
-          shininess: 30,
-          transparent: true,
-          opacity: 0.8
-        });
-        
-        brain = new THREE.Mesh(brainGeometry, brainMaterial);
-        brain.castShadow = true;
-        brain.receiveShadow = true;
-        scene.add(brain);
-        
-        // Add neural connections (lines)
-        const connectionsMaterial = new THREE.LineBasicMaterial({
-          color: 0x00ffff,
-          transparent: true,
-          opacity: 0.6
-        });
-        
-        // Create random neural connections
-        for (let i = 0; i < 50; i++) {
-          const points = [];
-          const start = new THREE.Vector3(
-            (Math.random() - 0.5) * 3,
-            (Math.random() - 0.5) * 3,
-            (Math.random() - 0.5) * 3
-          );
-          const end = new THREE.Vector3(
-            (Math.random() - 0.5) * 3,
-            (Math.random() - 0.5) * 3,
-            (Math.random() - 0.5) * 3
-          );
-          
-          points.push(start, end);
-          const geometry = new THREE.BufferGeometry().setFromPoints(points);
-          const line = new THREE.Line(geometry, connectionsMaterial);
-          scene.add(line);
-        }
-        
-        // Add synapses (small spheres)
-        const synapseGeometry = new THREE.SphereGeometry(0.05, 8, 8);
-        const synapseMaterial = new THREE.MeshBasicMaterial({
-          color: 0xffff00,
-          transparent: true,
-          opacity: 0.8
-        });
-        
-        synapses = [];
-        for (let i = 0; i < 30; i++) {
-          const synapse = new THREE.Mesh(synapseGeometry, synapseMaterial);
-          synapse.position.set(
-            (Math.random() - 0.5) * 4,
-            (Math.random() - 0.5) * 4,
-            (Math.random() - 0.5) * 4
-          );
-          synapses.push(synapse);
-          scene.add(synapse);
-        }
-        
-        // Lighting
-        const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
-        scene.add(ambientLight);
-        
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        directionalLight.position.set(10, 10, 5);
-        directionalLight.castShadow = true;
-        scene.add(directionalLight);
-        
-        const pointLight = new THREE.PointLight(0x00ffff, 0.5, 100);
-        pointLight.position.set(0, 0, 10);
-        scene.add(pointLight);
-        
-        // Animation
-        const animate = () => {
-          if (!scene || !renderer || !camera) return;
-          
-          animationRef.current = requestAnimationFrame(animate);
-          
-          // Rotate the brain
-          if (brain) {
-            brain.rotation.x += 0.005;
-            brain.rotation.y += 0.01;
-          }
-          
-          // Animate synapses
-          if (synapses) {
-            synapses.forEach((synapse, index) => {
-              if (synapse && synapse.material) {
-                synapse.material.opacity = 0.3 + Math.sin(Date.now() * 0.01 + index) * 0.5;
-                synapse.scale.setScalar(1 + Math.sin(Date.now() * 0.01 + index) * 0.3);
-              }
-            });
-          }
-          
-          // Pulse the brain material
-          if (brain && brain.material) {
-            brain.material.opacity = 0.6 + Math.sin(Date.now() * 0.005) * 0.2;
-          }
-          
-          renderer.render(scene, camera);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { nodes, edges } = buildNeuralSphere(58, 0.74);
+    let animationId;
+    let rotY = 0;
+    let rotX = 0.25;
+    let ringAngle = 0;
+    let blendSpiral = 0; // 0 = clarity, 1 = spiral
+    const startTime = performance.now();
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, rect.width || 340);
+      const h = Math.max(240, rect.height || 340);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    const project = (x, y, z, w, h, scale, fov = 4.2) => {
+      const perspective = fov / (fov + z);
+      return {
+        sx: w / 2 + x * scale * perspective,
+        sy: h / 2 + y * scale * perspective,
+        depth: z,
+        scale: perspective,
+      };
+    };
+
+    const rotatePoint = (x, y, z, ax, ay) => {
+      // Rotate around Y
+      const cosY = Math.cos(ay);
+      const sinY = Math.sin(ay);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      // Rotate around X
+      const cosX = Math.cos(ax);
+      const sinX = Math.sin(ax);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      return { x: x1, y: y2, z: z2 };
+    };
+
+    const render = (now) => {
+      animationId = requestAnimationFrame(render);
+      const t = (now - startTime) * 0.001;
+      const isSpiral = modeRef.current === 'spiral';
+
+      // Smoothly transition between clarity (0) and anxious spiral (1)
+      blendSpiral += ((isSpiral ? 1 : 0) - blendSpiral) * 0.06;
+
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(240, rect.width || 340);
+      const h = Math.max(240, rect.height || 340);
+      const radiusScale = Math.min(w, h) * 0.31;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Dynamic speed & jitter
+      rotY += lerp(0.0065, 0.026, blendSpiral);
+      const targetRotX = 0.22 + pointerRef.current.y * 0.55;
+      rotX += (targetRotX - rotX) * 0.05;
+      ringAngle += lerp(0.009, -0.04, blendSpiral);
+
+      const jitterX = blendSpiral > 0.05 ? Math.sin(t * 28) * 3.2 * blendSpiral : 0;
+      const jitterY =
+        blendSpiral > 0.05
+          ? Math.cos(t * 24) * 3.2 * blendSpiral
+          : Math.sin(t * 1.5) * 4;
+
+      // Ambient inner core glow
+      const glowR = Math.round(lerp(56, 239, blendSpiral));
+      const glowG = Math.round(lerp(189, 68, blendSpiral));
+      const glowB = Math.round(lerp(248, 68, blendSpiral));
+
+      const grad = ctx.createRadialGradient(
+        w / 2 + jitterX,
+        h / 2 + jitterY,
+        radiusScale * 0.1,
+        w / 2 + jitterX,
+        h / 2 + jitterY,
+        radiusScale * 1.25
+      );
+      grad.addColorStop(0, `rgba(${glowR}, ${glowG}, ${glowB}, 0.22)`);
+      grad.addColorStop(0.55, `rgba(${glowR}, ${glowG}, ${glowB}, 0.06)`);
+      grad.addColorStop(1, 'rgba(10, 12, 16, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Transform all nodes
+      const transformed = nodes.map((n) => {
+        const pulseAmt =
+          1 + Math.sin(t * lerp(2.2, 8.5, blendSpiral) + n.phase) * lerp(0.025, 0.075, blendSpiral);
+        const r = rotatePoint(
+          n.x * pulseAmt,
+          n.y * pulseAmt,
+          n.z * pulseAmt,
+          rotX,
+          rotY + pointerRef.current.x * 0.45
+        );
+        const p = project(r.x, r.y, r.z, w, h, radiusScale);
+        return {
+          ...n,
+          sx: p.sx + jitterX,
+          sy: p.sy + jitterY,
+          depth: r.z,
+          scale: p.scale,
         };
-        
-        animate();
-        sceneRef.current = { scene, camera, renderer, brain, synapses };
-      } catch (error) {
-        console.error('Error initializing Three.js:', error);
+      });
+
+      // Draw orbital focus ring (back half then front half via segments)
+      const ringSteps = 64;
+      const ringRadius = 1.38;
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < ringSteps; i++) {
+        const a1 = (i / ringSteps) * Math.PI * 2 + ringAngle;
+        const a2 = ((i + 1) / ringSteps) * Math.PI * 2 + ringAngle;
+        const p1r = rotatePoint(
+          Math.cos(a1) * ringRadius,
+          Math.sin(a1) * 0.36,
+          Math.sin(a1) * ringRadius,
+          rotX * 0.6 + 0.35,
+          ringAngle * 0.4
+        );
+        const p2r = rotatePoint(
+          Math.cos(a2) * ringRadius,
+          Math.sin(a2) * 0.36,
+          Math.sin(a2) * ringRadius,
+          rotX * 0.6 + 0.35,
+          ringAngle * 0.4
+        );
+        const s1 = project(p1r.x, p1r.y, p1r.z, w, h, radiusScale);
+        const s2 = project(p2r.x, p2r.y, p2r.z, w, h, radiusScale);
+        const alpha = Math.max(0.08, (0.55 - p1r.z * 0.28) * 0.75);
+        ctx.strokeStyle = `rgba(245, 158, 11, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(s1.sx + jitterX, s1.sy + jitterY);
+        ctx.lineTo(s2.sx + jitterX, s2.sy + jitterY);
+        ctx.stroke();
+      }
+
+      // Draw neural edges
+      for (let i = 0; i < edges.length; i++) {
+        const a = transformed[edges[i][0]];
+        const b = transformed[edges[i][1]];
+        const avgZ = (a.depth + b.depth) * 0.5;
+        const depthAlpha = Math.max(0.06, Math.min(0.45, 0.34 - avgZ * 0.22));
+
+        ctx.strokeStyle = `rgba(${glowR}, ${glowG}, ${glowB}, ${depthAlpha.toFixed(3)})`;
+        ctx.lineWidth = avgZ < 0 ? 1.15 : 0.7;
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+
+      // Sort nodes back-to-front and draw glowing synapses
+      const sortedNodes = [...transformed].sort((a, b) => b.depth - a.depth);
+      for (let i = 0; i < sortedNodes.length; i++) {
+        const n = sortedNodes[i];
+        const pulse = 0.5 + 0.5 * Math.sin(t * lerp(2.4, 9.5, blendSpiral) + n.phase);
+        const size = (n.isAmber ? 3.2 : 2.3) * n.scale * (0.85 + pulse * 0.45);
+        const alpha = Math.max(0.18, Math.min(1, 0.78 - n.depth * 0.42));
+
+        const r = n.isAmber ? 245 : glowR;
+        const g = n.isAmber ? Math.round(lerp(158, 115, blendSpiral)) : glowG;
+        const b = n.isAmber ? 11 : glowB;
+
+        // Soft outer halo for front-facing nodes
+        if (n.depth < 0.25) {
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.26).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(n.sx, n.sy, size * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.sx, n.sy, size, 0, Math.PI * 2);
+        ctx.fill();
       }
     };
-    
-    initThreeJS();
-    
-    // Cleanup
+
+    animationId = requestAnimationFrame(render);
+
     return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-      if (sceneRef.current) {
-        const { scene, renderer } = sceneRef.current;
-        if (scene) {
-          // Dispose of all objects in the scene
-          scene.traverse((object) => {
-            if (object.geometry) {
-              object.geometry.dispose();
-            }
-            if (object.material) {
-              if (Array.isArray(object.material)) {
-                object.material.forEach(material => material.dispose());
-              } else {
-                object.material.dispose();
-              }
-            }
-          });
-          scene.clear();
-        }
-        if (renderer) {
-          renderer.dispose();
-        }
-      }
-      if (mountRef.current && mountRef.current.firstChild) {
-        mountRef.current.removeChild(mountRef.current.firstChild);
-      }
+      cancelAnimationFrame(animationId);
+      window.removeEventListener('resize', resize);
     };
   }, []);
 
+  const handlePointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    const y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+    pointerRef.current = { x, y };
+  };
+
   return (
-    <div className="flex justify-center items-center py-12">
-      <div className="relative">
-        <div 
-          ref={mountRef} 
-          className="rounded-lg overflow-hidden shadow-2xl border-4 border-purple-500/30"
-          style={{ width: '400px', height: '400px' }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-purple-600/20 to-transparent pointer-events-none rounded-lg"></div>
-        <div className="absolute -bottom-4 left-1/2 transform -translate-x-1/2 bg-black/80 text-white px-4 py-2 rounded-full text-sm font-semibold">
-          Your Brain on Success
+    <div className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col items-center">
+      <div className="w-full flex items-center justify-between mb-3">
+        <span className="text-[11px] font-mono uppercase tracking-widest text-sky-400">
+          3D Mindset Visualiser
+        </span>
+        <span className="text-[11px] font-mono text-slate-500">Move cursor to tilt</span>
+      </div>
+
+      <div
+        onMouseMove={handlePointerMove}
+        onMouseLeave={() => (pointerRef.current = { x: 0, y: 0 })}
+        className="relative w-full max-w-[340px] aspect-square rounded-2xl bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.12)_0%,rgba(10,12,16,0.94)_72%)] border border-white/[0.08] overflow-hidden cursor-grab"
+      >
+        <canvas ref={canvasRef} className="w-full h-full block" />
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0A0C10]/85 border border-white/10 text-[11px] font-mono text-slate-200 whitespace-nowrap">
+          {mode === 'spiral' ? 'Anxious Loop — High Noise' : 'Rewired Mind — Locked-In Clarity'}
         </div>
+      </div>
+
+      {/* Mode Switcher */}
+      <div className="grid grid-cols-2 gap-2 w-full mt-4">
+        <button
+          onClick={() => setMode('spiral')}
+          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-semibold border transition-all ${
+            mode === 'spiral'
+              ? 'bg-red-500/15 border-red-500/50 text-red-300'
+              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          <Zap className="w-3.5 h-3.5" />
+          Anxious Loop
+        </button>
+        <button
+          onClick={() => setMode('clarity')}
+          className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-semibold border transition-all ${
+            mode === 'clarity'
+              ? 'bg-sky-500/15 border-sky-500/50 text-sky-300'
+              : 'bg-white/[0.03] border-white/10 text-slate-400 hover:text-white'
+          }`}
+        >
+          <ShieldCheck className="w-3.5 h-3.5" />
+          Locked-In Clarity
+        </button>
       </div>
     </div>
   );

@@ -5,132 +5,199 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, MessageSquare, ArrowUpRight } from 'lucide-react';
+import MateCheckInModal from '@/components/MateCheckInModal';
 
 const navItems = [
   { name: 'Home', href: '/' },
+  { name: 'Mental Health', href: '/mental-health' },
   { name: 'Fitness', href: '/fitness' },
   { name: 'Diet', href: '/diet' },
-  { name: 'Mental Health', href: '/mental-health' },
-  { name: 'Events', href: '/events' }
+  { name: 'Events', href: '/events' },
 ];
 
-const getColorScheme = (pathname) => {
+const getAccentBar = (pathname) => {
   switch (pathname) {
-    case '/':
-      return {
-        bg: 'bg-black',
-        hover: 'hover:text-gray-200',
-        border: 'border-gray-700',
-      };
     case '/fitness':
       return {
-        bg: 'bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500',
-        hover: 'hover:text-yellow-100',
-        border: 'border-yellow-200/50',
+        line: 'from-amber-400 via-orange-500 to-red-500',
+        active: 'text-orange-400 bg-orange-500/10 border-orange-500/30',
+        dot: 'bg-orange-400',
       };
     case '/diet':
       return {
-        bg: 'bg-gradient-to-r from-green-600 to-blue-600',
-        hover: 'hover:text-green-100',
-        border: 'border-green-200/50',
+        line: 'from-emerald-400 via-teal-500 to-amber-400',
+        active: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+        dot: 'bg-emerald-400',
       };
     case '/mental-health':
       return {
-        bg: 'bg-gradient-to-r from-purple-600 via-blue-600 to-teal-600',
-        hover: 'hover:text-purple-100',
-        border: 'border-purple-200/50',
+        line: 'from-sky-400 via-blue-500 to-amber-400',
+        active: 'text-sky-400 bg-sky-500/10 border-sky-500/30',
+        dot: 'bg-sky-400',
       };
     case '/events':
       return {
-        bg: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600',
-        hover: 'hover:text-indigo-100',
-        border: 'border-indigo-200/50',
+        line: 'from-amber-400 via-amber-500 to-orange-500',
+        active: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+        dot: 'bg-amber-400',
       };
     default:
       return {
-        bg: 'bg-gradient-to-r from-purple-600 to-blue-600',
-        hover: 'hover:text-purple-100',
-        border: 'border-purple-200/50',
+        line: 'from-amber-400 via-amber-500 to-sky-500',
+        active: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+        dot: 'bg-amber-400',
       };
   }
 };
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
+  const [mateModalOpen, setMateModalOpen] = useState(false);
   const pathname = usePathname();
-  const colors = getColorScheme(pathname);
+  const accent = getAccentBar(pathname);
 
   return (
-    <nav className={`${colors.bg} text-white shadow-lg sticky top-0 z-50`}>
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center py-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 group">
-            <Image
-              src="/tflogo.png"
-              alt="Turner Frown Logo"
-              width={50}
-              height={50}
-              className="rounded group-hover:rotate-12 transition-transform duration-300"
-            />
-            <span className="text-2xl font-bold text-gradient">TURNER FROWN</span>
-          </Link>
+    <>
+      <nav className="sticky top-0 z-50 bg-[#0A0C10]/85 backdrop-blur-xl border-b border-white/[0.08]">
+        {/* Dynamic subtle page accent strip */}
+        <div className={`h-[2px] w-full bg-gradient-to-r ${accent.line}`} />
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`font-semibold transition-colors duration-200 ${colors.hover} ${
-                  pathname === item.href ? 'text-white underline underline-offset-8' : 'text-white/90'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-            <Link href="/mental-health">
-              <Button className="bg-white/20 hover:bg-white/30 text-white font-semibold px-6 py-2 rounded-full border border-white/40">
-                Get Started
-              </Button>
+        <div className="container mx-auto px-4">
+          <div className="flex justify-between items-center h-16 md:h-20">
+            {/* Logo Lockup */}
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="relative bg-white/95 p-1 rounded-xl shadow-md ring-1 ring-white/20 group-hover:rotate-6 group-hover:scale-105 transition-all duration-300">
+                <Image
+                  src="/tflogo.png"
+                  alt="TurnerFrown Logo"
+                  width={36}
+                  height={36}
+                  className="rounded-lg block"
+                />
+              </div>
+              <div className="flex flex-col leading-none">
+                <span className="font-display text-2xl font-extrabold tracking-wider text-white group-hover:text-amber-400 transition-colors">
+                  TURNER<span className="text-gradient">FROWN</span>
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-400 mt-0.5 hidden sm:block">
+                  Men&apos;s Wellbeing • UK
+                </span>
+              </div>
             </Link>
-          </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden"
-            onClick={() => setIsOpen(!isOpen)}
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex items-center gap-1.5 bg-[#12161D]/80 border border-white/[0.07] rounded-full px-2 py-1.5">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 border ${
+                      isActive
+                        ? accent.active
+                        : 'border-transparent text-slate-300 hover:text-white hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className={`md:hidden py-4 border-t ${colors.border}`}>
-            <div className="flex flex-col space-y-4">
-              {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`font-semibold py-2 transition-colors duration-200 ${colors.hover} ${
-                    pathname === item.href ? 'text-white underline underline-offset-4' : 'text-white/90'
-                  }`}
-                  onClick={() => setIsOpen(false)}
+            {/* Desktop Actions */}
+            <div className="hidden md:flex items-center gap-2.5">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setMateModalOpen(true)}
+                className="rounded-full border-white/15 bg-white/[0.04] hover:bg-white/10 hover:border-amber-500/40 text-slate-200 hover:text-white font-semibold px-4 h-9 transition-all"
+              >
+                <MessageSquare className="w-3.5 h-3.5 mr-2 text-amber-400" />
+                Text a Mate
+              </Button>
+              <Link href="/mental-health">
+                <Button
+                  size="sm"
+                  className="rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 h-9 shadow-lg shadow-amber-500/15 transition-all"
                 >
-                  {item.name}
-                </Link>
-              ))}
-              <Link href="/mental-health" onClick={() => setIsOpen(false)}>
-                <Button className="bg-white/20 hover:bg-white/30 text-white font-semibold py-2 rounded-full mt-4 border border-white/40">
                   Get Started
+                  <ArrowUpRight className="w-4 h-4 ml-1" />
                 </Button>
               </Link>
             </div>
+
+            {/* Mobile Menu Button */}
+            <div className="flex items-center gap-2 lg:hidden">
+              <button
+                onClick={() => setMateModalOpen(true)}
+                className="md:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-amber-400 hover:bg-white/10"
+                aria-label="Check in on a mate"
+              >
+                <MessageSquare className="w-5 h-5" />
+              </button>
+              <button
+                className="p-2 rounded-lg bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10"
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label="Toggle navigation menu"
+              >
+                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
-        )}
-      </div>
-    </nav>
+
+          {/* Mobile Navigation */}
+          {isOpen && (
+            <div className="lg:hidden py-4 border-t border-white/10 animate-fade-in">
+              <div className="flex flex-col space-y-1.5">
+                {navItems.map((item) => {
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={`flex items-center justify-between px-4 py-3 rounded-xl font-semibold transition-all border ${
+                        isActive
+                          ? accent.active
+                          : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
+                      }`}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <span>{item.name}</span>
+                      {isActive && <span className={`w-2 h-2 rounded-full ${accent.dot}`} />}
+                    </Link>
+                  );
+                })}
+                <div className="grid grid-cols-2 gap-2 pt-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setIsOpen(false);
+                      setMateModalOpen(true);
+                    }}
+                    className="rounded-xl border-white/15 bg-white/5 text-white font-semibold"
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2 text-amber-400" />
+                    Text a Mate
+                  </Button>
+                  <Link href="/mental-health" onClick={() => setIsOpen(false)}>
+                    <Button className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+                      Get Started
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
+
+      <MateCheckInModal
+        isOpen={mateModalOpen}
+        onClose={() => setMateModalOpen(false)}
+        initialTab="mate"
+      />
+    </>
   );
 }

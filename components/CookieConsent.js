@@ -20,17 +20,33 @@ export default function CookieConsent() {
   if (!showNotice) return null;
 
   return (
-    <aside className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-xl rounded-lg border border-gray-200 bg-white p-4 shadow-xl" aria-label="Privacy notice">
-      <div className="flex gap-3">
-        <Cookie className="mt-0.5 h-6 w-6 flex-none text-orange-600" />
+    <aside
+      className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-xl rounded-2xl border border-white/15 bg-[#12161D]/95 backdrop-blur-xl p-4 shadow-2xl"
+      aria-label="Privacy notice"
+    >
+      <div className="flex gap-3.5">
+        <div className="flex-none w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+          <Cookie className="h-5 w-5 text-amber-400" />
+        </div>
         <div className="space-y-3">
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-slate-300 leading-relaxed">
             Turner Frown stores a small local setting so this notice is not shown repeatedly. We do not currently use analytics or advertising cookies.
             YouTube content is only loaded if you choose to play a video.
           </p>
           <div className="flex items-center gap-3">
-            <Button onClick={dismiss} size="sm" className="bg-purple-600 text-white hover:bg-purple-700">Got it</Button>
-            <Link href="/cookie-policy" className="text-sm font-medium text-purple-700 hover:underline">Cookie policy</Link>
+            <Button
+              onClick={dismiss}
+              size="sm"
+              className="bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold rounded-full px-5"
+            >
+              Got it
+            </Button>
+            <Link
+              href="/cookie-policy"
+              className="text-sm font-medium text-amber-400 hover:text-amber-300 hover:underline"
+            >
+              Cookie policy
+            </Link>
           </div>
         </div>
       </div>

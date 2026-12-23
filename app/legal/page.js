@@ -3,8 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Shield, Cookie, FileText, AlertTriangle, Info, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Shield, Cookie, FileText, AlertTriangle, Info } from 'lucide-react';
 
 export default function Legal() {
   const [isVisible, setIsVisible] = useState(false);
@@ -14,22 +13,25 @@ export default function Legal() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-[#0A0C10] text-slate-200">
+      <div className="container mx-auto px-4 py-12">
         {/* Header */}
-        <div className="mb-8">
+        <div className="max-w-4xl mx-auto mb-8">
           <Link href="/">
-            <Button variant="ghost" className="mb-4">
+            <Button variant="ghost" className="mb-4 text-slate-300 hover:text-white hover:bg-white/10">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Home
             </Button>
           </Link>
-          
-          <div className={`transition-all duration-1000 ${isVisible ? 'animate-fade-in' : 'opacity-0'}`}>
-            <h1 className="text-4xl lg:text-5xl font-bold mb-4 text-gradient">
-              Legal Information
+
+          <div className={`transition-all duration-700 ${isVisible ? 'animate-fade-in' : 'opacity-0'}`}>
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-amber-400 block mb-2">
+              Transparency
+            </span>
+            <h1 className="font-display text-5xl lg:text-6xl font-extrabold uppercase mb-3 text-white">
+              Legal <span className="text-gradient">Information</span>
             </h1>
-            <p className="text-lg text-gray-600">
+            <p className="text-lg text-slate-400">
               Important legal information about Turner Frown
             </p>
           </div>
@@ -37,257 +39,238 @@ export default function Legal() {
 
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Important Notice */}
-          <Card className="border-red-200 bg-red-50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-800">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
-                ⚠️ CRITICAL DISCLAIMER
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-red-800 font-semibold text-lg">
-                Turner Frown is NOT a medical, mental health, or fitness professional service.
+          <div className="rounded-2xl border border-red-500/35 bg-red-500/10 p-6 sm:p-7 space-y-4">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-red-300">
+              <AlertTriangle className="h-5 w-5 text-red-400" />
+              CRITICAL DISCLAIMER
+            </h2>
+            <p className="text-red-200 font-semibold text-lg">
+              Turner Frown is NOT a medical, mental health, or fitness professional service.
+            </p>
+            <div className="space-y-2 text-sm sm:text-base text-red-100/90">
+              <p>
+                <strong className="text-white">What we are:</strong> A personal platform sharing Josh&apos;s experiences and journey
               </p>
-              <div className="space-y-2">
-                <p className="text-red-700">
-                  <strong>What we are:</strong> A personal platform sharing Josh&apos;s experiences and journey
-                </p>
-                <p className="text-red-700">
-                  <strong>What we are NOT:</strong> Medical professionals, therapists, or certified trainers
-                </p>
-                <p className="text-red-700">
-                  <strong>Our content:</strong> Personal experiences that may help inspire others
-                </p>
-                <p className="text-red-700">
-                  <strong>Your responsibility:</strong> Use common sense and consult professionals when needed
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+              <p>
+                <strong className="text-white">What we are NOT:</strong> Medical professionals, therapists, or certified trainers
+              </p>
+              <p>
+                <strong className="text-white">Our content:</strong> Personal experiences that may help inspire others
+              </p>
+              <p>
+                <strong className="text-white">Your responsibility:</strong> Use common sense and consult professionals when needed
+              </p>
+            </div>
+          </div>
 
           {/* Legal Documents Overview */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-blue-600" />
-                Legal Documents
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p>
-                These pages explain how this personal blog works, how to contact us, and the limits of its content.
-              </p>
-              
-              <div className="grid md:grid-cols-3 gap-4">
-                <Link href="/privacy-policy">
-                  <Card className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200 hover:border-blue-300">
-                    <CardContent className="p-4 text-center">
-                      <Shield className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                      <h4 className="font-semibold text-blue-800">Privacy Policy</h4>
-                      <p className="text-sm text-blue-600 mt-1">
-                        How we protect and handle your personal information
-                      </p>
-                    </CardContent>
-                  </Card>
-                </Link>
-                
-                <Link href="/cookie-policy">
-                  <Card className="hover:shadow-lg transition-shadow cursor-pointer border-orange-200 hover:border-orange-300">
-                    <CardContent className="p-4 text-center">
-                      <Cookie className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                      <h4 className="font-semibold text-orange-800">Cookie Policy</h4>
-                      <p className="text-sm text-orange-600 mt-1">
-                        How we use cookies and tracking technologies
-                      </p>
-                    </CardContent>
-                  </Card>
-                </Link>
-                
-                <Link href="/terms-and-conditions">
-                  <Card className="hover:shadow-lg transition-shadow cursor-pointer border-purple-200 hover:border-purple-300">
-                    <CardContent className="p-4 text-center">
-                      <FileText className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                      <h4 className="font-semibold text-purple-800">Terms & Conditions</h4>
-                      <p className="text-sm text-purple-600 mt-1">
-                        Rules and guidelines for using our website
-                      </p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="surface-card rounded-2xl p-6 sm:p-7 space-y-4">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-white">
+              <FileText className="h-5 w-5 text-sky-400" />
+              Legal Documents
+            </h2>
+            <p className="text-slate-300">
+              These pages explain how this personal blog works, how to contact us, and the limits of its content.
+            </p>
+
+            <div className="grid md:grid-cols-3 gap-4 pt-2">
+              <Link href="/privacy-policy">
+                <div className="rounded-xl border border-sky-500/25 bg-[#0B0E14] hover:border-sky-500/60 p-5 text-center transition-all cursor-pointer h-full">
+                  <Shield className="h-8 w-8 text-sky-400 mx-auto mb-2.5" />
+                  <h4 className="font-semibold text-white">Privacy Policy</h4>
+                  <p className="text-xs text-slate-400 mt-1">
+                    How we protect and handle your personal information
+                  </p>
+                </div>
+              </Link>
+
+              <Link href="/cookie-policy">
+                <div className="rounded-xl border border-amber-500/25 bg-[#0B0E14] hover:border-amber-500/60 p-5 text-center transition-all cursor-pointer h-full">
+                  <Cookie className="h-8 w-8 text-amber-400 mx-auto mb-2.5" />
+                  <h4 className="font-semibold text-white">Cookie Policy</h4>
+                  <p className="text-xs text-slate-400 mt-1">
+                    How we use cookies and tracking technologies
+                  </p>
+                </div>
+              </Link>
+
+              <Link href="/terms-and-conditions">
+                <div className="rounded-xl border border-emerald-500/25 bg-[#0B0E14] hover:border-emerald-500/60 p-5 text-center transition-all cursor-pointer h-full">
+                  <FileText className="h-8 w-8 text-emerald-400 mx-auto mb-2.5" />
+                  <h4 className="font-semibold text-white">Terms &amp; Conditions</h4>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Rules and guidelines for using our website
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </div>
 
           {/* Key Legal Points */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Key Legal Points</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-4">
-                <div className="border-l-4 border-green-500 pl-4">
-                  <h4 className="font-semibold text-green-700">What This Site Covers</h4>
-                  <ul className="list-disc list-inside space-y-1 text-green-700 ml-4 mt-2">
-                    <li>Explain the data and browser storage this site currently uses</li>
-                    <li>Provide clear disclaimers about our limitations</li>
-                    <li>Respect user privacy and cookie preferences</li>
-                    <li>Offer transparent information about our services</li>
-                    <li>Link to the relevant policies in one place</li>
-                  </ul>
-                </div>
-                
-                <div className="border-l-4 border-orange-500 pl-4">
-                  <h4 className="font-semibold text-orange-700">What You Should Know</h4>
-                  <ul className="list-disc list-inside space-y-1 text-orange-700 ml-4 mt-2">
-                    <li>All content is based on personal experience, not professional advice</li>
-                    <li>We encourage you to use common sense and seek professional help</li>
-                    <li>Results may vary - what worked for Josh may not work for everyone</li>
-                    <li>Mental health content is inspirational, not therapeutic</li>
-                    <li>Fitness and diet advice is anecdotal, not scientific</li>
-                  </ul>
-                </div>
-                
-                <div className="border-l-4 border-red-500 pl-4">
-                  <h4 className="font-semibold text-red-700">What This Site Is Not</h4>
-                  <ul className="list-disc list-inside space-y-1 text-red-700 ml-4 mt-2">
-                    <li>Medical professionals or healthcare providers</li>
-                    <li>Licensed therapists or mental health counselors</li>
-                    <li>Certified personal trainers or nutritionists</li>
-                    <li>A substitute for professional medical advice</li>
-                    <li>Responsible for your health decisions or outcomes</li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* User Responsibilities */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Responsibilities as a User</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p>
-                By using Turner Frown, you acknowledge and agree to the following responsibilities:
-              </p>
-              
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-blue-700">Health & Safety</h4>
-                  <ul className="list-disc list-inside space-y-1 text-sm text-gray-700 ml-4">
-                    <li>Consult healthcare professionals for medical concerns</li>
-                    <li>Use common sense when applying any advice</li>
-                    <li>Stop any activity that causes pain or discomfort</li>
-                    <li>Seek emergency help for mental health crises</li>
-                  </ul>
-                </div>
-                
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-purple-700">Legal & Ethical</h4>
-                  <ul className="list-disc list-inside space-y-1 text-sm text-gray-700 ml-4">
-                    <li>Respect our intellectual property rights</li>
-                    <li>Use the website for lawful purposes only</li>
-                    <li>Be respectful in any interactions</li>
-                    <li>Report any concerns or issues</li>
-                  </ul>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Crisis Resources */}
-          <Card className="border-red-200 bg-red-50">
-            <CardHeader>
-              <CardTitle className="text-red-800">Mental Health Crisis Resources</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-red-800 font-semibold">
-                If you&apos;re experiencing a mental health crisis, please seek immediate professional help:
-              </p>
-              
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <h4 className="font-semibold text-red-700">Emergency Services</h4>
-                  <ul className="space-y-1 text-sm text-red-600">
-                    <li><strong>999</strong> - Emergency services</li>
-                    <li><strong>111</strong> - NHS non-emergency</li>
-                    <li><strong>112</strong> - European emergency number</li>
-                  </ul>
-                </div>
-                
-                <div className="space-y-2">
-                  <h4 className="font-semibold text-red-700">Mental Health Helplines</h4>
-                  <ul className="space-y-1 text-sm text-red-600">
-                    <li><strong>116 123</strong> - Samaritans (24/7)</li>
-                    <li><strong>0800 1111</strong> - Childline</li>
-                    <li><strong>0800 58 58 58</strong> - CALM (5pm-midnight)</li>
-                  </ul>
-                </div>
-              </div>
-              
-              <p className="text-sm text-red-600">
-                <strong>Remember:</strong> Turner Frown is not a crisis service. For immediate help, 
-                contact the resources above or visit your nearest A&E department.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Contact Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Info className="h-5 w-5 text-blue-600" />
-                Contact & Support
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p>
-                If you have questions about our legal documents or need clarification on any points, 
-                please contact us:
-              </p>
-              
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p><strong>Contact:</strong> Josh (Turner Frown)</p>
-                <p><strong>Email:</strong> <a className="text-blue-600 hover:underline" href="mailto:josh@turnerfrown.co.uk">josh@turnerfrown.co.uk</a></p>
-                <p><strong>Website:</strong> turnerfrown.co.uk</p>
-              </div>
-              
-              <div className="space-y-2">
-                <h4 className="font-semibold">For Legal Matters:</h4>
-                <ul className="list-disc list-inside space-y-1 text-sm text-gray-700 ml-4">
-                  <li>Provide detailed information about your concern</li>
-                  <li>Include relevant dates and specific issues</li>
-                  <li>Allow reasonable time for response</li>
-                  <li>Consider seeking independent legal advice if needed</li>
+          <div className="surface-card rounded-2xl p-6 sm:p-7 space-y-5">
+            <h2 className="font-display text-2xl font-bold uppercase text-white">Key Legal Points</h2>
+            <div className="space-y-4">
+              <div className="border-l-4 border-emerald-500 pl-4 py-1">
+                <h4 className="font-semibold text-emerald-300">What This Site Covers</h4>
+                <ul className="list-disc list-inside space-y-1 text-slate-300 text-sm ml-2 mt-2">
+                  <li>Explain the data and browser storage this site currently uses</li>
+                  <li>Provide clear disclaimers about our limitations</li>
+                  <li>Respect user privacy and cookie preferences</li>
+                  <li>Offer transparent information about our services</li>
+                  <li>Link to the relevant policies in one place</li>
                 </ul>
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Footer */}
-          <div className="text-center py-8 space-y-4">
-            <div className="flex flex-wrap justify-center gap-4">
+              <div className="border-l-4 border-amber-500 pl-4 py-1">
+                <h4 className="font-semibold text-amber-300">What You Should Know</h4>
+                <ul className="list-disc list-inside space-y-1 text-slate-300 text-sm ml-2 mt-2">
+                  <li>All content is based on personal experience and opinion, not professional advice</li>
+                  <li>We encourage you to use common sense and seek professional help</li>
+                  <li>Results may vary - what worked for Josh may not work for everyone</li>
+                  <li>Mental health content and interactive reset tools are inspirational, not therapeutic or clinical</li>
+                  <li>Fitness routines, animated form clips and diet/budget calculators are anecdotal estimates — always check food allergens and work safely within your own physical limits</li>
+                </ul>
+              </div>
+
+              <div className="border-l-4 border-red-500 pl-4 py-1">
+                <h4 className="font-semibold text-red-300">What This Site Is Not</h4>
+                <ul className="list-disc list-inside space-y-1 text-slate-300 text-sm ml-2 mt-2">
+                  <li>Medical professionals or healthcare providers</li>
+                  <li>Licensed therapists or mental health counselors</li>
+                  <li>Certified personal trainers or nutritionists</li>
+                  <li>A substitute for professional medical advice</li>
+                  <li>Responsible for your health decisions or outcomes</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* User Responsibilities */}
+          <div className="surface-card rounded-2xl p-6 sm:p-7 space-y-4">
+            <h2 className="font-display text-2xl font-bold uppercase text-white">
+              Your Responsibilities as a User
+            </h2>
+            <p className="text-slate-300">
+              By using Turner Frown, you acknowledge and agree to the following responsibilities:
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-6 pt-1">
+              <div className="space-y-2">
+                <h4 className="font-semibold text-sky-300">Health &amp; Safety</h4>
+                <ul className="list-disc list-inside space-y-1 text-sm text-slate-300 ml-2">
+                  <li>Consult healthcare professionals for medical concerns</li>
+                  <li>Use common sense when applying any advice</li>
+                  <li>Stop any activity that causes pain or discomfort</li>
+                  <li>Seek emergency help for mental health crises</li>
+                </ul>
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-semibold text-amber-300">Legal &amp; Ethical</h4>
+                <ul className="list-disc list-inside space-y-1 text-sm text-slate-300 ml-2">
+                  <li>Respect our intellectual property rights</li>
+                  <li>Use the website for lawful purposes only</li>
+                  <li>Be respectful in any interactions</li>
+                  <li>Report any concerns or issues</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Crisis Resources */}
+          <div className="rounded-2xl border border-red-500/35 bg-red-500/10 p-6 sm:p-7 space-y-4">
+            <h2 className="font-display text-2xl font-bold uppercase text-red-300">
+              Mental Health Crisis Resources
+            </h2>
+            <p className="text-red-100 font-semibold">
+              If you&apos;re experiencing a mental health crisis, please seek immediate professional help:
+            </p>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="rounded-xl bg-[#0B0E14]/80 border border-red-500/20 p-4 space-y-2">
+                <h4 className="font-semibold text-red-300">Emergency Services</h4>
+                <ul className="space-y-1 text-sm text-slate-200 font-mono">
+                  <li><strong className="text-white">999</strong> - Emergency services</li>
+                  <li><strong className="text-white">111</strong> - NHS non-emergency</li>
+                  <li><strong className="text-white">112</strong> - European emergency number</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl bg-[#0B0E14]/80 border border-red-500/20 p-4 space-y-2">
+                <h4 className="font-semibold text-red-300">Mental Health Helplines</h4>
+                <ul className="space-y-1 text-sm text-slate-200 font-mono">
+                  <li><strong className="text-white">116 123</strong> - Samaritans (24/7)</li>
+                  <li><strong className="text-white">0800 1111</strong> - Childline</li>
+                  <li><strong className="text-white">0800 58 58 58</strong> - CALM (5pm-midnight)</li>
+                </ul>
+              </div>
+            </div>
+
+            <p className="text-sm text-red-200/90">
+              <strong className="text-white">Remember:</strong> Turner Frown is not a crisis service. For immediate help,
+              contact the resources above or visit your nearest A&amp;E department.
+            </p>
+          </div>
+
+          {/* Contact Information */}
+          <div className="surface-card rounded-2xl p-6 sm:p-7 space-y-4">
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase text-white">
+              <Info className="h-5 w-5 text-sky-400" />
+              Contact &amp; Support
+            </h2>
+            <p className="text-slate-300">
+              If you have questions about our legal documents or need clarification on any points,
+              please contact us:
+            </p>
+
+            <div className="bg-[#0B0E14] border border-white/10 p-4 rounded-xl text-sm space-y-1">
+              <p><strong className="text-white">Contact:</strong> Josh (Turner Frown)</p>
+              <p>
+                <strong className="text-white">Email:</strong>{' '}
+                <a className="text-amber-400 hover:underline" href="mailto:josh@turnerfrown.co.uk">
+                  josh@turnerfrown.co.uk
+                </a>
+              </p>
+              <p><strong className="text-white">Website:</strong> turnerfrown.co.uk</p>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="font-semibold text-white">For Legal Matters:</h4>
+              <ul className="list-disc list-inside space-y-1 text-sm text-slate-300 ml-2">
+                <li>Provide detailed information about your concern</li>
+                <li>Include relevant dates and specific issues</li>
+                <li>Allow reasonable time for response</li>
+                <li>Consider seeking independent legal advice if needed</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Footer Links */}
+          <div className="text-center py-6 space-y-4">
+            <div className="flex flex-wrap justify-center gap-3">
               <Link href="/privacy-policy">
-                <Button variant="outline">
+                <Button variant="outline" className="border-white/15 bg-white/5 hover:bg-white/10 text-white rounded-xl">
                   Privacy Policy
                 </Button>
               </Link>
               <Link href="/cookie-policy">
-                <Button variant="outline">
+                <Button variant="outline" className="border-white/15 bg-white/5 hover:bg-white/10 text-white rounded-xl">
                   Cookie Policy
                 </Button>
               </Link>
               <Link href="/terms-and-conditions">
-                <Button variant="outline">
-                  Terms & Conditions
+                <Button variant="outline" className="border-white/15 bg-white/5 hover:bg-white/10 text-white rounded-xl">
+                  Terms &amp; Conditions
                 </Button>
               </Link>
             </div>
-            <Link href="/">
-              <Button size="lg" className="bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700">
-                Return to Turner Frown
-              </Button>
-            </Link>
+            <div>
+              <Link href="/">
+                <Button size="lg" className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-full px-8">
+                  Return to Turner Frown
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
