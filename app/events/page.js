@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -25,25 +25,20 @@ const MEETUP_VIBES = [
 ];
 
 export default function EventsPage() {
-  const [isVisible, setIsVisible] = useState(false);
   const [mateModalOpen, setMateModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState('mate');
   const [modalContext, setModalContext] = useState('');
   const [selectedVibe, setSelectedVibe] = useState('walk');
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
   const upcomingEvents = [
     {
       id: 1,
       title: 'Turner Frown Live: Mental Health Workshop',
-      date: 'Coming Soon',
+      date: 'Unconfirmed',
       time: 'TBD',
       location: 'Virtual Event',
       type: 'Workshop',
-      capacity: '500 spots',
+      capacity: 'To be confirmed',
       price: 'Free',
       status: 'planning',
       description:
@@ -58,11 +53,11 @@ export default function EventsPage() {
     {
       id: 2,
       title: '30-Day Fitness Challenge Launch',
-      date: 'Coming Soon',
+      date: 'Unconfirmed',
       time: 'TBD',
       location: 'Online Community',
       type: 'Challenge',
-      capacity: '1000 participants',
+      capacity: 'To be confirmed',
       price: 'Free',
       status: 'planning',
       description:
@@ -77,11 +72,11 @@ export default function EventsPage() {
     {
       id: 3,
       title: 'Turner Frown Meetup Series',
-      date: 'Coming Soon',
+      date: 'Unconfirmed',
       time: 'TBD',
       location: 'Major Cities',
       type: 'Meetup',
-      capacity: '50-100 per city',
+      capacity: 'To be confirmed',
       price: 'Free',
       status: 'planning',
       description:
@@ -139,7 +134,7 @@ export default function EventsPage() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[30rem] h-80 bg-amber-500/12 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative container mx-auto px-4">
-          <div className={`text-center max-w-4xl mx-auto transition-all duration-700 ${isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+          <div className="text-center max-w-4xl mx-auto transition-all duration-700 animate-slide-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-500/10 px-3.5 py-1 text-xs font-mono uppercase tracking-widest text-amber-300 mb-5">
               <Users className="w-3.5 h-3.5" />
               Community &amp; Meetups
@@ -182,7 +177,7 @@ export default function EventsPage() {
               We&apos;re Just <span className="text-gradient">Getting Started</span>
             </h2>
             <p className="text-lg text-slate-300 mb-10 leading-relaxed">
-              We&apos;re a startup with big dreams. If you&apos;re enjoying this app, please share it with other gents who might need it.
+              This is a personal project with big dreams. If you&apos;re enjoying this app, please share it with other gents who might need it.
               As we grow, we want to host real events, meetups, and hope to partner with mental health charities to make an even bigger impact.
             </p>
 
@@ -287,7 +282,7 @@ export default function EventsPage() {
                       </p>
 
                       <div className="mb-6">
-                        <h4 className="font-mono text-[11px] uppercase tracking-widest text-slate-500 mb-3">
+                        <h4 className="font-mono text-[11px] uppercase tracking-widest text-slate-400 mb-3">
                           Event Highlights:
                         </h4>
                         <ul className="space-y-2">
@@ -304,7 +299,7 @@ export default function EventsPage() {
 
                   <div className="px-6 pb-6 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-mono uppercase text-slate-500 block">Entry</span>
+                      <span className="text-[10px] font-mono uppercase text-slate-400 block">Entry</span>
                       <span className="font-display text-3xl font-extrabold text-emerald-400">
                         {event.price}
                       </span>
@@ -313,7 +308,7 @@ export default function EventsPage() {
                       onClick={() => openModal('josh', `Interested in: ${event.title}`)}
                       className="rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5"
                     >
-                      Get Notified
+                      Email Josh about this
                     </Button>
                   </div>
                 </div>
@@ -342,6 +337,7 @@ export default function EventsPage() {
                   return (
                     <button
                       key={vibe.id}
+                      aria-pressed={active}
                       onClick={() => setSelectedVibe(vibe.id)}
                       className={`text-left rounded-xl border p-3.5 transition-all ${
                         active
@@ -361,7 +357,7 @@ export default function EventsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/[0.08]">
                 <p className="text-sm text-slate-400">
-                  Picked: <strong className="text-white">{chosenVibe.label}</strong> — drop Josh your city so we know where the lads are.
+                  Picked: <strong className="text-white">{chosenVibe.label}</strong> — email Josh your nearest city if you like. Nothing is submitted here.
                 </p>
                 <Button
                   size="sm"
@@ -441,6 +437,7 @@ export default function EventsPage() {
         isOpen={mateModalOpen}
         onClose={() => setMateModalOpen(false)}
         initialTab={modalTab}
+        initialTemplate="share-site"
         contextNote={modalContext}
       />
     </div>

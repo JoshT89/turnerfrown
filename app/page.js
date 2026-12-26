@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ const CHECK_IN_STATES = [
     sub: 'Overthinking / anxious',
     accent: 'border-sky-500/50 bg-sky-500/10 text-sky-300',
     nudge:
-      'Drop your shoulders and unclench your jaw for a second. Anxiety usually comes from worrying about what’s next — try breaking the loop first.',
+      'Drop your shoulders and unclench your jaw for a second. Take a moment to notice what’s on your mind.',
     ctaLabel: 'Try the Thought Breaker',
     href: '/mental-health#circuit-breaker',
     secondaryLabel: 'Read My Story',
@@ -40,7 +40,7 @@ const CHECK_IN_STATES = [
     accent: 'border-amber-500/50 bg-amber-500/10 text-amber-300',
     nudge:
       'No need to go mad today. Just aim for a couple of easy wins: drink some water, get a decent meal in, and maybe a quick 10-minute move around.',
-    ctaLabel: '10-Min Morning Workout',
+    ctaLabel: 'Explore Home Workouts',
     href: '/fitness',
     secondaryLabel: 'Cheap Easy Meals',
     secondaryHref: '/diet',
@@ -64,21 +64,16 @@ const CHECK_IN_STATES = [
     accent: 'border-orange-500/50 bg-orange-500/10 text-orange-300',
     nudge:
       'Good to hear, mate. Great day to get a workout in — or drop a quick text to a mate you haven’t heard from in a while.',
-    ctaLabel: 'Try My Home Routines',
+    ctaLabel: 'Explore Home Workouts',
     href: '/fitness',
     actionMate: true,
   },
 ];
 
 export default function Home() {
-  const [isVisible, setIsVisible] = useState(false);
   const [selectedMood, setSelectedMood] = useState('stressed');
   const [frownTurned, setFrownTurned] = useState(false);
-  const [mateModalOpen, setMateModalOpen] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+  const [messageTemplate, setMessageTemplate] = useState(null);
 
   const activeMood = CHECK_IN_STATES.find((m) => m.id === selectedMood) || CHECK_IN_STATES[0];
 
@@ -135,7 +130,7 @@ export default function Home() {
         <div className="relative container mx-auto px-4 py-16 lg:py-24">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             {/* Left Editorial Column */}
-            <div className={`lg:col-span-7 transition-all duration-700 ${isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+            <div className="lg:col-span-7 transition-all duration-700 animate-slide-up">
               {/* Interactive Brand Emblem Pill */}
               <div className="inline-flex flex-wrap items-center gap-3 mb-6">
                 <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 backdrop-blur-sm">
@@ -156,6 +151,7 @@ export default function Home() {
 
                 {/* Fun little interactive "Turn the Frown" flip toggle */}
                 <button
+                  aria-pressed={frownTurned}
                   onClick={() => setFrownTurned((v) => !v)}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-mono transition-all duration-300 ${frownTurned
                     ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
@@ -186,19 +182,19 @@ export default function Home() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5">
-                <Link href="/mental-health">
-                  <Button
+                <Button asChild
                     size="lg"
                     className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-base px-8 h-13 py-6 rounded-full shadow-xl shadow-amber-500/20 transform hover:scale-[1.02] transition-all"
                   >
+                  <Link href="/mental-health">
                     Explore the Site
                     <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => setMateModalOpen(true)}
+                  onClick={() => setMessageTemplate('walk')}
                   className="rounded-full border-white/15 bg-white/[0.04] hover:bg-white/10 hover:border-amber-500/40 text-white font-semibold px-6 py-6 text-base transition-all"
                 >
                   <MessageSquare className="mr-2 w-4 h-4 text-amber-400" />
@@ -221,7 +217,7 @@ export default function Home() {
             </div>
 
             {/* Right Interactive Headspace Check-In Widget */}
-            <div className={`lg:col-span-5 transition-all duration-700 delay-150 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
+            <div className="lg:col-span-5 transition-all duration-700 delay-150 animate-scale-in">
               <div className="surface-card rounded-2xl p-6 sm:p-7 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-40 h-40 bg-amber-500/10 blur-2xl pointer-events-none" />
 
@@ -230,7 +226,7 @@ export default function Home() {
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                     Quick Check-In
                   </span>
-                  <span className="text-[11px] font-mono text-slate-500">Private • Not stored</span>
+                  <span className="text-[11px] font-mono text-slate-400">Private • Not stored</span>
                 </div>
 
                 <h2 className="font-display text-3xl font-bold uppercase tracking-wide text-white mb-1">
@@ -247,6 +243,7 @@ export default function Home() {
                     return (
                       <button
                         key={mood.id}
+                        aria-pressed={selectedMood === mood.id}
                         onClick={() => setSelectedMood(mood.id)}
                         className={`text-left rounded-xl border p-3 transition-all duration-200 ${active
                           ? mood.accent + ' shadow-lg'
@@ -266,16 +263,16 @@ export default function Home() {
                     {activeMood.nudge}
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    <Link href={activeMood.href} className="flex-1 min-w-[160px]">
-                      <Button className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm h-10">
+                    <Button asChild className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm h-10">
+                      <Link href={activeMood.href} className="flex-1 min-w-[160px]">
                         {activeMood.ctaLabel}
                         <ArrowRight className="w-4 h-4 ml-1.5" />
-                      </Button>
-                    </Link>
+                      </Link>
+                    </Button>
                     {activeMood.actionMate ? (
                       <Button
                         variant="outline"
-                        onClick={() => setMateModalOpen(true)}
+                        onClick={() => setMessageTemplate('walk')}
                         className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm h-10"
                       >
                         <MessageSquare className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
@@ -283,14 +280,14 @@ export default function Home() {
                       </Button>
                     ) : (
                       activeMood.secondaryHref && (
-                        <Link href={activeMood.secondaryHref}>
-                          <Button
+                        <Button asChild
                             variant="outline"
                             className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs sm:text-sm h-10"
                           >
+                          <Link href={activeMood.secondaryHref}>
                             {activeMood.secondaryLabel}
-                          </Button>
-                        </Link>
+                          </Link>
+                        </Button>
                       )
                     )}
                   </div>
@@ -304,7 +301,7 @@ export default function Home() {
       {/* Main Pillars Section */}
       <section className="py-20 lg:py-28 relative">
         <div className="container mx-auto px-4">
-          <div className={`max-w-3xl mb-14 transition-all duration-700 ${isVisible ? 'animate-fade-in' : 'opacity-0'}`}>
+          <div className="max-w-3xl mb-14 transition-all duration-700 animate-fade-in">
             <span className="font-mono text-xs uppercase tracking-[0.22em] text-amber-400 block mb-3">
               The Basics
             </span>
@@ -323,15 +320,14 @@ export default function Home() {
               return (
                 <Link key={section.title} href={section.href} className="block h-full">
                   <div
-                    className={`group surface-card rounded-2xl p-8 h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${section.hoverBorder} ${isVisible ? `animate-slide-up ${section.delay}` : 'opacity-0'
-                      }`}
+                    className={`group surface-card rounded-2xl p-8 h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 ${section.hoverBorder} animate-slide-up ${section.delay}`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-8">
                         <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${section.iconBg}`}>
                           <IconComponent className="w-7 h-7" />
                         </div>
-                        <span className="font-display text-5xl font-extrabold text-white/[0.07] group-hover:text-white/15 transition-colors">
+                        <span className="font-display text-5xl font-extrabold text-slate-400 group-hover:text-white transition-colors">
                           {section.num}
                         </span>
                       </div>
@@ -346,7 +342,7 @@ export default function Home() {
                     </div>
 
                     <div className="space-y-4">
-                      <div className="text-[11px] font-mono text-slate-500 border-t border-white/[0.07] pt-4">
+                      <div className="text-[11px] font-mono text-slate-400 border-t border-white/[0.07] pt-4">
                         {section.tag}
                       </div>
                       <div
@@ -388,19 +384,19 @@ export default function Home() {
               </div>
 
               <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
-                <Link href="/events" className="w-full">
-                  <Button
+                <Button asChild
                     size="lg"
                     className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-6 rounded-xl shadow-lg shadow-amber-500/20 text-base"
                   >
+                  <Link href="/events" className="w-full">
                     <Calendar className="mr-2 w-5 h-5" />
                     Upcoming Events
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  onClick={() => setMateModalOpen(true)}
+                  onClick={() => setMessageTemplate('share-site')}
                   className="w-full border-white/15 bg-white/[0.04] hover:bg-white/10 text-white font-semibold py-6 rounded-xl text-base"
                 >
                   <MessageSquare className="mr-2 w-5 h-5 text-amber-400" />
@@ -413,8 +409,9 @@ export default function Home() {
       </section>
 
       <MateCheckInModal
-        isOpen={mateModalOpen}
-        onClose={() => setMateModalOpen(false)}
+        isOpen={!!messageTemplate}
+        initialTemplate={messageTemplate}
+        onClose={() => setMessageTemplate(null)}
         initialTab="mate"
       />
     </div>

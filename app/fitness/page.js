@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import Modal from '@/components/Modal';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -32,9 +32,8 @@ import ExerciseDemoModal, {
 } from '@/components/ExerciseDemoModal';
 
 export default function FitnessPage() {
-  const [isVisible, setIsVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('bullyjuice');
-  const [playingVideos, setPlayingVideos] = useState({});
+  const [playingVideo, setPlayingVideo] = useState(null);
   const [highlightedId, setHighlightedId] = useState(null);
   const [mateModalOpen, setMateModalOpen] = useState(false);
 
@@ -45,32 +44,32 @@ export default function FitnessPage() {
   const [stopwatchRunning, setStopwatchRunning] = useState(false);
   const [restSecondsLeft, setRestSecondsLeft] = useState(0);
   const [restTotal, setRestTotal] = useState(90);
-  const [mounted, setMounted] = useState(false);
 
   // Exercise Form Clip Hover & Modal state
   const [hoveredDemo, setHoveredDemo] = useState({ id: null, rect: null });
   const [activeDemoId, setActiveDemoId] = useState(null);
 
-  useEffect(() => {
-    setIsVisible(true);
-    setMounted(true);
-  }, []);
+  const routineAllDone = activeRoutine && activeRoutine.exercises.every((_, idx) => doneExercises[idx]);
 
-  // Workout stopwatch
+  // Use elapsed time so a throttled background tab does not lose seconds.
+  const [startedAt, setStartedAt] = useState(null);
+  const [restUntil, setRestUntil] = useState(0);
   useEffect(() => {
-    if (!activeRoutine || !stopwatchRunning) return;
-    const id = setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    if (!activeRoutine || !stopwatchRunning || routineAllDone) return;
+    const start = startedAt ?? Date.now();
+    const id = setInterval(() => setElapsedSec(Math.max(0, Math.floor((Date.now() - start) / 1000))), 250);
     return () => clearInterval(id);
-  }, [activeRoutine, stopwatchRunning]);
+  }, [activeRoutine, stopwatchRunning, startedAt, routineAllDone]);
 
-  // Rest countdown timer
   useEffect(() => {
-    if (restSecondsLeft <= 0) return;
+    if (!restUntil || !activeRoutine || routineAllDone) return;
     const id = setInterval(() => {
-      setRestSecondsLeft((s) => (s <= 1 ? 0 : s - 1));
-    }, 1000);
+      const remaining = Math.max(0, Math.ceil((restUntil - Date.now()) / 1000));
+      setRestSecondsLeft(remaining);
+      if (!remaining) clearInterval(id);
+    }, 250);
     return () => clearInterval(id);
-  }, [restSecondsLeft]);
+  }, [activeRoutine, restUntil, routineAllDone]);
 
   const formatTime = (sec) => {
     const m = Math.floor(sec / 60);
@@ -84,19 +83,14 @@ export default function FitnessPage() {
     return match && match[2].length === 11 ? match[2] : null;
   };
 
-  const getYouTubeThumbnail = (url) => {
-    const videoId = getYouTubeVideoId(url);
-    return videoId ? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg` : null;
-  };
-
   const bullyJuiceVideos = [
     {
       id: 1,
-      title: '10-Minute Morning Power Routine',
+      title: '10-Minute HIIT Cardio',
       duration: '10:32',
-      difficulty: 'Beginner',
+      difficulty: 'Advanced',
       url: 'https://www.youtube.com/watch?v=uTo2m16eJqI&t=10s',
-      description: 'Quick 10-minute session to wake up and get the blood moving.',
+      description: 'Intense intervals with short breaks. Take extra rest or choose a gentler session if needed.',
     },
     {
       id: 2,
@@ -108,7 +102,7 @@ export default function FitnessPage() {
     },
     {
       id: 3,
-      title: 'HIIT Fat Burner Challenge with weights',
+      title: 'Full-Body HIIT with Dumbbells',
       duration: '30:46',
       difficulty: 'Advanced',
       url: 'https://www.youtube.com/watch?v=C9r2LyFkWbI',
@@ -123,11 +117,10 @@ export default function FitnessPage() {
       type: 'Strength',
       duration: '15-20 min',
       exercises: [
-        'Squats: 3 sets as many as possible',
-        'Push-ups: 3 sets as many as posible',
+        'Squats: 3 sets at a comfortable pace',
+        'Push-ups: 3 sets at a comfortable pace',
         '1 to 2 minute rest between sets',
         'Repeat if you have time',
-        'Purchase weights, squat wedge and stands',
       ],
       description: "Good place to start if you're getting back into it — simple bodyweight basics.",
     },
@@ -137,10 +130,10 @@ export default function FitnessPage() {
       type: 'HIIT',
       duration: '20-30 min',
       exercises: [
-        'Burpees: 3 sets as many as possible',
-        'Push-ups: legs raised 3 sets as many as possible',
-        'Jump Squats: 3 sets as many as possible',
-        'Push-ups: 4 sets as many as posible',
+        'Burpees: 3 sets at a comfortable pace',
+        'Push-ups: legs raised 3 sets at a comfortable pace',
+        'Jump Squats: 3 sets at a comfortable pace',
+        'Push-ups: 4 sets at a comfortable pace',
       ],
       description: 'A step up when you want to get a proper sweat on and build strength.',
     },
@@ -150,14 +143,14 @@ export default function FitnessPage() {
       type: 'Intense',
       duration: '30-40 min',
       exercises: [
-        'Burpees: 3 sets as many as possible',
-        'Lateral Raise: 4 sets as many as possible',
-        'Jump Squats: 3 sets as many as possible',
-        'Bent Over Row: 3 sets as many as possible',
-        'Calph Raises: 4 sets as many as possible',
-        'Push-ups: 4 sets as many as possible',
+        'Burpees: 3 sets at a comfortable pace',
+        'Lateral Raise: 4 sets at a comfortable pace',
+        'Jump Squats: 3 sets at a comfortable pace',
+        'Bent Over Row: 3 sets at a comfortable pace',
+        'Calf Raises: 4 sets at a comfortable pace',
+        'Push-ups: 4 sets at a comfortable pace',
       ],
-      description: 'Push yourself, be inventive if you need more weight.',
+      description: 'Use secure equipment and a weight you can control throughout each movement.',
     },
   ];
 
@@ -189,18 +182,17 @@ export default function FitnessPage() {
     }
   };
 
-  const toggleVideoPlay = (videoId) => {
-    setPlayingVideos((prev) => ({ ...prev, [videoId]: !prev[videoId] }));
-  };
-
-  const stopVideo = (videoId) => {
-    setPlayingVideos((prev) => ({ ...prev, [videoId]: false }));
+  const switchTab = (tab) => {
+    setPlayingVideo(null);
+    setActiveTab(tab);
   };
 
   const startRoutineSession = (routine) => {
     setActiveRoutine(routine);
     setDoneExercises({});
     setElapsedSec(0);
+    setStartedAt(Date.now());
+    setRestUntil(0);
     setStopwatchRunning(true);
     setRestSecondsLeft(0);
   };
@@ -212,6 +204,7 @@ export default function FitnessPage() {
   };
 
   const startRest = (seconds) => {
+    setRestUntil(Date.now() + seconds * 1000);
     setRestTotal(seconds);
     setRestSecondsLeft(seconds);
   };
@@ -222,55 +215,45 @@ export default function FitnessPage() {
       ...joshRoutines.map((r) => ({ tab: 'josh', key: `routine-${r.id}` })),
     ];
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    setActiveTab(pick.tab);
+    switchTab(pick.tab);
     setHighlightedId(pick.key);
     setTimeout(() => {
       const el = document.getElementById(pick.key);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (el) el.scrollIntoView({ behavior: 'auto', block: 'center' });
     }, 100);
   };
 
-  // Preserve exact Amazon UK gear links
-  const renderExerciseText = (exercise) => {
-    if (exercise.includes('Purchase weights, squat wedge and stands')) {
-      return (
-        <>
-          Purchase{' '}
-          <a
-            href="https://www.amazon.co.uk/Yaheetech-Dumbbells-Adjustable-Dumbbell-Strength/dp/B0CHJ69WWD/ref=sr_1_7?crid=ASUK41SMGVBX&dib=eyJ2IjoiMSJ9.9kqQTYtwEaeihJOjAI5KVcJ7gSbBaCuSDmVw7hUZaRlUgIx6Ze0YsdQhZPJRGblfZhOHDC-MetkAvexJbqsTLvTs5EccSHOgfTFQShUsqw7b42nRJTFU681d-dHnkhZUUsvR5hTnsJSjxkVm_T9eEme9Dqm0gPJ_-VnuoWXgawtXKgu5c-ZnR7wu9ZbYt2E_gz-FELUoFhP3cDPpHHLWMrCAh4CghULtwNX9U1h4TmdWhyEBwX8H_tLW_yTx3uPoM8ePJp4qi1PIi0cP0ceoqJPwQoQuRXKF2OO5RqmVQjc.JpQ9EFdMlg45mq3aL3RFq3VSM8YHUpek0EsUgp5OQOg&dib_tag=se&keywords=dumbbells&qid=1754417952&sprefix=dumbells%2Caps%2C84&sr=8-7&th=1"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
-          >
-            weights
-          </a>
-          ,{' '}
-          <a
-            href="https://www.amazon.co.uk/omolly-Stretcher-Balance-Elevated-15x12x5cm/dp/B0DP2JVSNP/ref=sr_1_9?crid=F9VAZXNQ7R10&dib=eyJ2IjoiMSJ9.JdN26wwb1-eKqZYnQdSw2G6Kk41ESeVSQji-2Vyp1ZWnBS7iELk6cz2xO4BJDuP3m1_wWEW4sTDigWfOxv15ximsQjDwIOSOHDsqAdcqRa-7UxGOEfzuPrRB8eetTA9q11irFPQXpPFw8Jq0pk6SRMk2uZABPMsWmpK7VWY4zO8KMTTjxo1HehaxB6400iBM4LNoRq0S58l_33DzaL4nhy18SJ0u2JorWvyPCi-aOMZuYYQ_DfQHoWXf7jRtupI5mRoOnRe2P0U3NY_G_rb5Pix9Xyhw2G1q_586X-XsOns.HTCwb0M1s7hO-FGYRmosa8bpUOyW68bcc1zfb-I5N-s&dib_tag=se&keywords=squat+wedge+block&qid=1754417832&sprefix=squat+wedge%2Caps%2C77&sr=8-9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
-          >
-            squat wedge
-          </a>{' '}
-          and{' '}
-          <a
-            href="https://www.amazon.co.uk/Readaeer-Pushup-Handles-Workout-Exercise-Training/dp/B07B8LQ6HR/ref=sr_1_6?crid=1MQY834EPYG79&dib=eyJ2IjoiMSJ9.tsEBhpeOt_FtuTtKUW_ytm76KKfQXEQ72eWazuY2rcNjKOaMKjW1E7URNjIcyi300sNk5c0Dvu1f530LX68BHcVsulo6vJ-GHOGLdiLqj9gU4SqudAoWTlfKhUcfRWyST7vVP8_xb_EwJKCEDcXu_SafiRA8vMFXtfLldlsP1qZ2AYoaiRigA2H6QRvPmZVWouNIVtHumZ-49WTXj2MOFjOZ7a0I8FDgP8IJsdmASPhQULtByZcT2x3i9NRe8Re_Rg-1xSs9LWEenmuswYth_yz-aCBLyk1Mud3WMmBENAI.fXOC2sLKsgCZp6iwajw5C7r3_h4coY7grG-ido6mojI&dib_tag=se&keywords=press%2Bup%2Bhandles&qid=1754418100&sprefix=press%2Bup%2Caps%2C97&sr=8-6&th=1"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
-          >
-            stands
-          </a>
-        </>
-      );
-    }
-    return exercise;
-  };
-
-  const routineAllDone =
-    activeRoutine &&
-    activeRoutine.exercises.every((_, idx) => doneExercises[idx]);
+  const optionalEquipment = (
+    <>
+      Optional equipment from Amazon UK includes{' '}
+      <a
+        href="https://www.amazon.co.uk/dp/B0CHJ69WWD"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
+      >
+        weights
+      </a>
+      ,{' '}
+      <a
+        href="https://www.amazon.co.uk/dp/B0DP2JVSNP"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
+      >
+        squat wedge
+      </a>{' '}
+      and{' '}
+      <a
+        href="https://www.amazon.co.uk/dp/B07B8LQ6HR"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-amber-400 hover:text-amber-300 underline underline-offset-2 font-medium"
+      >
+        stands
+      </a>
+    </>
+  );
 
   return (
     <div className="min-h-screen bg-[#0A0C10]">
@@ -280,7 +263,7 @@ export default function FitnessPage() {
         <div className="absolute top-0 left-1/3 w-96 h-96 bg-orange-500/12 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative container mx-auto px-4">
-          <div className={`max-w-4xl mx-auto text-center transition-all duration-700 ${isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+          <div className="max-w-4xl mx-auto text-center transition-all duration-700 animate-slide-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/35 bg-orange-500/10 px-3.5 py-1 text-xs font-mono uppercase tracking-widest text-orange-300 mb-5">
               <Dumbbell className="w-3.5 h-3.5" />
               At-Home Fitness
@@ -336,7 +319,11 @@ export default function FitnessPage() {
       {/* Content Sections */}
       <section className="py-16 lg:py-20">
         <div className="container mx-auto px-4">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="max-w-6xl mx-auto">
+          <p className="text-center text-sm text-slate-300 mx-auto max-w-2xl mb-6">
+            Warm up first and work within your limits. Stop if you feel pain or become unwell. If you have an injury, health condition or doubts, seek professional advice first.{' '}
+            <a href="https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/" className="text-orange-300 underline">NHS warm-up guide</a>
+          </p>
+          <Tabs value={activeTab} onValueChange={switchTab} className="max-w-6xl mx-auto">
             <TabsList className="grid w-full max-w-xl mx-auto grid-cols-2 mb-14 h-14 p-1.5 rounded-2xl bg-[#12161D] border border-white/10">
               <TabsTrigger
                 value="bullyjuice"
@@ -363,15 +350,15 @@ export default function FitnessPage() {
                     BullyJuice <span className="text-gradient-iron">Routines</span>
                   </h2>
                   <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                    Proper good follow-along YouTube workouts that get your heart going without taking up your whole evening.
+                    Choosing Load YouTube connects to Google, which receives your IP address and may use cookies or storage. Stop Video removes the player. You can skip this and use Josh&apos;s routines instead.{' '}
+                    <Link className="text-orange-300 underline" href="/cookie-policy">Video privacy</Link>
                   </p>
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
                   {bullyJuiceVideos.map((video) => {
                     const videoId = getYouTubeVideoId(video.url);
-                    const thumbnailUrl = getYouTubeThumbnail(video.url);
-                    const isPlaying = playingVideos[video.id];
+                    const isPlaying = playingVideo === video.id;
                     const isPicked = highlightedId === `video-${video.id}`;
 
                     return (
@@ -394,14 +381,15 @@ export default function FitnessPage() {
                             <div className="aspect-video relative bg-black">
                               <iframe
                                 className="w-full h-full"
-                                src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
+                                src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}
                                 title={video.title}
                                 frameBorder="0"
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                referrerPolicy="strict-origin"
+                                allow="autoplay; encrypted-media; picture-in-picture"
                                 allowFullScreen
                               />
                               <button
-                                onClick={() => stopVideo(video.id)}
+                                onClick={() => setPlayingVideo(null)}
                                 className="absolute top-2 right-2 bg-black/80 text-white p-1.5 rounded-full hover:bg-black transition-colors border border-white/20"
                                 aria-label="Stop video"
                               >
@@ -409,31 +397,34 @@ export default function FitnessPage() {
                               </button>
                             </div>
                           ) : (
-                            <div
-                              className="aspect-video bg-cover bg-center cursor-pointer relative group"
-                              style={{
-                                backgroundImage: thumbnailUrl
-                                  ? `url(${thumbnailUrl})`
-                                  : 'linear-gradient(to bottom right, #111827, #1f2937)',
-                              }}
-                              onClick={() => toggleVideoPlay(video.id)}
+                            <button
+                              type="button"
+                              aria-label={`Load YouTube player for ${video.title}`}
+                              className="aspect-video w-full relative group bg-gradient-to-br from-orange-950 via-slate-900 to-black block"
+                              onClick={() => setPlayingVideo(video.id)}
                             >
+                              <span className="absolute inset-0 bg-grid-pattern" />
                               <div className="absolute inset-0 bg-gradient-to-t from-[#0A0C10] via-black/35 to-black/20 group-hover:via-black/20 transition-all duration-300" />
                               <div className="absolute inset-0 flex items-center justify-center">
                                 <div className="w-16 h-16 rounded-full bg-orange-500/90 group-hover:bg-orange-400 group-hover:scale-110 transition-all duration-300 flex items-center justify-center shadow-xl shadow-orange-500/30">
                                   <Play className="w-7 h-7 text-slate-950 fill-slate-950 ml-1" />
                                 </div>
                               </div>
-                            </div>
+                              <span className="absolute bottom-3 left-3 font-mono text-xs text-orange-200">Load YouTube</span>
+                            </button>
                           )}
 
-                          <Badge className={`absolute top-3 left-3 border font-mono text-[11px] backdrop-blur-md ${getDifficultyStyle(video.difficulty)}`}>
-                            {video.difficulty}
-                          </Badge>
-                          <div className="absolute bottom-3 right-3 bg-[#0A0C10]/85 border border-white/10 text-white px-2.5 py-1 rounded-lg font-mono text-xs flex items-center gap-1.5">
-                            <Clock className="w-3 h-3 text-amber-400" />
-                            {video.duration}
-                          </div>
+                          {!isPlaying && (
+                            <>
+                              <Badge className={`absolute top-3 left-3 border font-mono text-[11px] backdrop-blur-md ${getDifficultyStyle(video.difficulty)}`}>
+                                {video.difficulty}
+                              </Badge>
+                              <div className="absolute bottom-3 right-3 bg-[#0A0C10]/85 border border-white/10 text-white px-2.5 py-1 rounded-lg font-mono text-xs flex items-center gap-1.5">
+                                <Clock className="w-3 h-3 text-amber-400" />
+                                {video.duration}
+                              </div>
+                            </>
+                          )}
                         </div>
 
                         <div className="p-6 flex flex-col flex-1 justify-between">
@@ -450,19 +441,20 @@ export default function FitnessPage() {
                             <Button
                               className="flex-1 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold"
                               onClick={() =>
-                                isPlaying ? stopVideo(video.id) : toggleVideoPlay(video.id)
+                                setPlayingVideo(isPlaying ? null : video.id)
                               }
                             >
                               <Play className="w-4 h-4 mr-2" />
-                              {isPlaying ? 'Stop Video' : 'Watch Now'}
+                              {isPlaying ? 'Stop Video' : 'Load YouTube'}
                             </Button>
                             <Button
                               variant="outline"
                               className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 flex-shrink-0"
-                              onClick={() => window.open(video.url, '_blank', 'noopener,noreferrer')}
-                              aria-label="Open on YouTube"
+                              asChild
                             >
-                              <ExternalLink className="w-4 h-4" />
+                              <a href={video.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${video.title} on YouTube`}>
+                                <ExternalLink className="w-4 h-4" />
+                              </a>
                             </Button>
                           </div>
                         </div>
@@ -494,15 +486,16 @@ export default function FitnessPage() {
                       className="rounded-full border-orange-500/35 bg-orange-500/10 hover:bg-orange-500/20 text-orange-300 font-semibold text-xs sm:text-sm px-5"
                     >
                       <Video className="w-4 h-4 mr-2" />
-                      Browse All 8 Quick Form Clips (Hover any exercise or click)
+                      Browse All 8 Form Clips
                     </Button>
                   </div>
-                  <p className="text-xs text-slate-500 max-w-2xl mx-auto mt-4 leading-relaxed">
+                  <p className="text-xs text-slate-400 max-w-2xl mx-auto mt-4 leading-relaxed">
                     <strong className="text-slate-400">Heads up:</strong> I&apos;m not a doctor or certified PT — these routines and quick form clips are simply what worked for me. Check with a medical professional before starting new exercise if you have injuries or health conditions, and stop immediately if anything hurts.{' '}
-                    <Link href="/legal" className="text-amber-400/90 hover:underline">
+                    <Link href="/legal" className="text-amber-400/90 underline underline-offset-2">
                       Read full disclaimer
                     </Link>
                     .
+                    <span className="block mt-3">{optionalEquipment}.</span>
                   </p>
                 </div>
 
@@ -560,7 +553,7 @@ export default function FitnessPage() {
                                     <li
                                       key={idx}
                                       onMouseEnter={(e) => {
-                                        if (!demoId) return;
+                                        if (!demoId || window.matchMedia('(prefers-reduced-motion: reduce), (hover: none)').matches) return;
                                         setHoveredDemo({
                                           id: demoId,
                                           rect: e.currentTarget.getBoundingClientRect(),
@@ -569,12 +562,7 @@ export default function FitnessPage() {
                                       onMouseLeave={() => {
                                         if (demoId) setHoveredDemo({ id: null, rect: null });
                                       }}
-                                      onClick={() => {
-                                        if (!demoId) return;
-                                        setHoveredDemo({ id: null, rect: null });
-                                        setActiveDemoId(demoId);
-                                      }}
-                                      className={`flex items-start justify-between gap-2.5 rounded-xl bg-[#0B0E14] border px-3.5 py-2.5 text-sm text-slate-200 transition-all ${
+                                      className={`relative flex items-start justify-between gap-2.5 rounded-xl bg-[#0B0E14] border px-3.5 py-2.5 text-sm text-slate-200 transition-all ${
                                         demoId
                                           ? 'border-white/[0.08] hover:border-orange-500/50 hover:bg-orange-500/[0.06] cursor-pointer group/ex'
                                           : 'border-white/[0.06]'
@@ -582,13 +570,19 @@ export default function FitnessPage() {
                                     >
                                       <div className="flex items-start gap-2.5">
                                         <Target className="w-4 h-4 mt-0.5 text-orange-400 flex-shrink-0" />
-                                        <span>{renderExerciseText(exercise)}</span>
+                                        <span>{exercise}</span>
                                       </div>
                                       {demoId && (
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-orange-500/15 border border-orange-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-orange-300 flex-shrink-0 mt-0.5 group-hover/ex:bg-orange-500 group-hover/ex:text-slate-950 transition-colors">
+                                        <button
+                                          aria-label={`Demo: Watch form clip for ${exercise.split(':')[0]}`}
+                                          onClick={() => {
+                                            setHoveredDemo({ id: null, rect: null });
+                                            setActiveDemoId(demoId);
+                                          }}
+                                          className="after:absolute after:inset-0 inline-flex items-center gap-1 rounded-md bg-orange-500/15 border border-orange-500/30 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider text-orange-300 flex-shrink-0 mt-0.5 group-hover/ex:bg-orange-500 group-hover/ex:text-slate-950 transition-colors">
                                           <Play className="w-2.5 h-2.5 fill-current" />
                                           Demo
-                                        </span>
+                                        </button>
                                       )}
                                     </li>
                                   );
@@ -618,14 +612,8 @@ export default function FitnessPage() {
       </section>
 
       {/* Live Interactive Workout Session Modal */}
-      {activeRoutine && mounted && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
-          onClick={closeRoutineSession}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Live workout session"
-        >
+      {activeRoutine && (
+        <Modal label="Live workout session" onClose={closeRoutineSession}>
           <div
             className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#11151C] text-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-scale-in"
             onClick={(e) => e.stopPropagation()}
@@ -654,7 +642,7 @@ export default function FitnessPage() {
 
             <div className="p-6 space-y-5 overflow-y-auto">
               {/* Stopwatch + Rest Timer Row */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="rounded-xl border border-white/10 bg-[#0B0E14] p-4">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1">
                     Session Clock
@@ -665,10 +653,14 @@ export default function FitnessPage() {
                   <div className="flex gap-2">
                     <Button
                       size="sm"
-                      onClick={() => setStopwatchRunning((r) => !r)}
+                      disabled={routineAllDone}
+                      onClick={() => {
+                        if (!stopwatchRunning) setStartedAt(Date.now() - elapsedSec * 1000);
+                        setStopwatchRunning(!stopwatchRunning);
+                      }}
                       className="flex-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs"
                     >
-                      {stopwatchRunning ? (
+                      {routineAllDone ? 'Done' : stopwatchRunning ? (
                         <>
                           <Pause className="w-3.5 h-3.5 mr-1" /> Pause
                         </>
@@ -681,7 +673,8 @@ export default function FitnessPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setElapsedSec(0)}
+                      disabled={routineAllDone}
+                      onClick={() => { setElapsedSec(0); setStartedAt(Date.now()); }}
                       className="rounded-lg border-white/10 bg-transparent text-slate-300 px-2.5"
                       aria-label="Reset stopwatch"
                     >
@@ -694,13 +687,14 @@ export default function FitnessPage() {
                   <div className="text-[11px] font-mono uppercase tracking-wider text-amber-400 mb-1">
                     Rest Timer
                   </div>
-                  <div className={`font-mono text-3xl font-bold mb-3 ${restSecondsLeft > 0 ? 'text-amber-400' : 'text-slate-500'}`}>
-                    {restSecondsLeft > 0 ? formatTime(restSecondsLeft) : 'READY'}
+                  <div className={`font-mono text-3xl font-bold mb-3 ${restSecondsLeft > 0 ? 'text-amber-400' : 'text-slate-400'}`}>
+                    {restSecondsLeft > 0 && !routineAllDone ? formatTime(restSecondsLeft) : 'READY'}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[60, 90, 120].map((sec) => (
                       <button
                         key={sec}
+                        disabled={routineAllDone}
                         onClick={() => startRest(sec)}
                         className={`rounded-lg py-1.5 text-xs font-mono font-semibold border transition-all ${
                           restSecondsLeft > 0 && restTotal === sec
@@ -727,6 +721,7 @@ export default function FitnessPage() {
                     return (
                       <li key={idx} className="flex items-center gap-2">
                         <button
+                          aria-pressed={checked}
                           onClick={() =>
                             setDoneExercises((prev) => ({ ...prev, [idx]: !prev[idx] }))
                           }
@@ -739,10 +734,10 @@ export default function FitnessPage() {
                           {checked ? (
                             <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0 mt-0.5" />
                           ) : (
-                            <Circle className="w-5 h-5 text-slate-500 flex-shrink-0 mt-0.5" />
+                            <Circle className="w-5 h-5 text-slate-400 flex-shrink-0 mt-0.5" />
                           )}
                           <span className={`text-sm ${checked ? 'line-through opacity-75' : ''}`}>
-                            {renderExerciseText(exercise)}
+                            {exercise}
                           </span>
                         </button>
                         {demoId && (
@@ -762,7 +757,7 @@ export default function FitnessPage() {
               </div>
 
               {routineAllDone && (
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-4 flex items-center justify-between gap-3 animate-scale-in">
+                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-4 flex flex-wrap items-center justify-between gap-3 animate-scale-in">
                   <div className="flex items-center gap-3">
                     <Trophy className="w-7 h-7 text-amber-400 flex-shrink-0" />
                     <div>
@@ -780,14 +775,13 @@ export default function FitnessPage() {
                     }}
                     className="rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs"
                   >
-                    Tell a Mate
+                    Invite a Mate
                   </Button>
                 </div>
               )}
             </div>
           </div>
-        </div>,
-        document.body
+        </Modal>
       )}
 
       {/* Call to Action */}
@@ -802,15 +796,14 @@ export default function FitnessPage() {
               <p className="text-lg sm:text-xl text-slate-300 mb-8">
                 You don&apos;t need to be perfect. Just pick a routine you don&apos;t hate and try to get it done every couple of days.
               </p>
-              <Button
+              <Button asChild
                 size="lg"
                 className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold px-8 py-6 rounded-full shadow-lg shadow-orange-500/20 text-base"
-                onClick={() =>
-                  window.open('https://www.youtube.com/@BullyJuice/videos', '_blank', 'noopener,noreferrer')
-                }
               >
-                <Dumbbell className="mr-2 w-5 h-5" />
-                Start Your Journey
+                <a href="https://www.youtube.com/@BullyJuice/videos" target="_blank" rel="noopener noreferrer">
+                  <Dumbbell className="mr-2 w-5 h-5" />
+                  BullyJuice on YouTube
+                </a>
               </Button>
             </div>
           </div>
@@ -821,6 +814,7 @@ export default function FitnessPage() {
         isOpen={mateModalOpen}
         onClose={() => setMateModalOpen(false)}
         initialTab="mate"
+        initialTemplate="train"
       />
 
       {/* Floating Hover Preview Clip */}

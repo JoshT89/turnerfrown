@@ -1,4 +1,4 @@
-'use client';
+import { contactEmail } from '@/lib/site';
 
 import { Mail, Instagram, Heart, PhoneCall, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
@@ -15,19 +15,19 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2 text-slate-300 font-medium">
               <PhoneCall className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-              <span>Need to talk to someone right now? Free UK confidential support:</span>
+              <span>UK support. In immediate danger, call <a className="underline text-white" href="tel:999">999</a>.</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[11px] text-slate-300">
-              <a href="tel:116123" className="hover:text-amber-400 transition-colors">
+              <a href="tel:116123" className="inline-block py-2 hover:text-amber-400 transition-colors">
                 Samaritans: <strong className="text-white">116 123</strong> (24/7)
               </a>
               <span className="text-slate-600 hidden sm:inline">|</span>
-              <a href="tel:0800585858" className="hover:text-amber-400 transition-colors">
+              <a href="tel:0800585858" className="inline-block py-2 hover:text-amber-400 transition-colors">
                 CALM: <strong className="text-white">0800 58 58 58</strong> (5pm–midnight)
               </a>
               <span className="text-slate-600 hidden sm:inline">|</span>
-              <a href="tel:111" className="hover:text-amber-400 transition-colors">
-                NHS: <strong className="text-white">111</strong>
+              <a href="tel:111" className="inline-block py-2 hover:text-amber-400 transition-colors">
+                NHS (England): <strong className="text-white">111</strong>
               </a>
             </div>
           </div>
@@ -53,7 +53,7 @@ export default function Footer() {
                 <h3 className="font-display text-2xl font-extrabold tracking-wider text-white leading-none">
                   TURNER<span className="text-gradient">FROWN</span>
                 </h3>
-                <p className="text-[11px] font-mono uppercase tracking-widest text-slate-500 mt-1">
+                <p className="text-[11px] font-mono uppercase tracking-widest text-slate-400 mt-1">
                   Fitness, Food &amp; Mental Wellbeing
                 </p>
               </div>
@@ -63,11 +63,11 @@ export default function Footer() {
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="mailto:josh@turnerfrown.co.uk"
+                href={`mailto:${contactEmail}`}
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-300 hover:border-amber-500/40 hover:text-amber-400 transition-all"
               >
                 <Mail className="w-3.5 h-3.5 text-amber-400" />
-                josh@turnerfrown.co.uk
+                {contactEmail}
               </a>
               <a
                 href="https://instagram.com/turnerfrown"
@@ -79,11 +79,12 @@ export default function Footer() {
                 @turnerfrown
               </a>
             </div>
+            <p className="text-xs text-slate-400">For general enquiries only. Please keep health details private. Josh cannot respond to emergencies.</p>
           </div>
 
           {/* Pillars Column */}
           <div className="md:col-span-3 space-y-3">
-            <h4 className="font-mono text-xs uppercase tracking-widest text-slate-500">Explore</h4>
+            <h4 className="font-mono text-xs uppercase tracking-widest text-slate-400">Explore</h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/" className="text-slate-300 hover:text-amber-400 transition-colors">
@@ -115,7 +116,7 @@ export default function Footer() {
 
           {/* Legal Column */}
           <div className="md:col-span-4 space-y-3">
-            <h4 className="font-mono text-xs uppercase tracking-widest text-slate-500">Transparency &amp; Legal</h4>
+            <h4 className="font-mono text-xs uppercase tracking-widest text-slate-400">Transparency &amp; Legal</h4>
             <ul className="grid grid-cols-2 gap-2 text-sm">
               <li>
                 <Link href="/legal" className="text-slate-400 hover:text-white transition-colors">
@@ -142,7 +143,7 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 text-emerald-500/80 flex-shrink-0 mt-0.5" />
               <span>
                 Personal opinion &amp; experiences only — Josh is not a doctor, therapist, PT, or nutritionist.{' '}
-                <Link href="/legal" className="text-amber-400 hover:underline">
+                <Link href="/legal" className="text-amber-400 underline underline-offset-2">
                   Read full disclaimer
                 </Link>
                 .
@@ -155,7 +156,7 @@ export default function Footer() {
       {/* Bottom Bar */}
       <div className="border-t border-white/[0.06]">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
             <div className="flex items-center gap-2">
               <span>© {currentYear} TurnerFrown. All rights reserved.</span>
               <Heart className="w-3 h-3 text-amber-500 fill-amber-500/30" />

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Modal from '@/components/Modal';
 import { createPortal } from 'react-dom';
 import {
   X,
@@ -659,7 +660,7 @@ export function matchExerciseDemoId(exerciseText) {
   if (lower.includes('burpee')) return 'burpees';
   if (lower.includes('lateral raise')) return 'lateral-raise';
   if (lower.includes('bent over row')) return 'bent-over-row';
-  if (lower.includes('calph raise') || lower.includes('calf raise')) return 'calf-raises';
+  if (lower.includes('calf raise')) return 'calf-raises';
   return null;
 }
 
@@ -766,7 +767,7 @@ export function ExerciseAnimationCanvas({
     };
 
     const drawFrame = (now) => {
-      rafId = requestAnimationFrame(drawFrame);
+      if (isPlaying) rafId = requestAnimationFrame(drawFrame);
       const dt = Math.min(0.05, (now - lastTime) * 0.001);
       lastTime = now;
 
@@ -921,7 +922,7 @@ export function ExerciseAnimationCanvas({
 
     rafId = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [demo]);
+  }, [demo, isPlaying]);
 
   return <canvas ref={canvasRef} className={className} />;
 }
@@ -987,6 +988,7 @@ export function ExerciseHoverPreview({ exerciseId, rect }) {
   );
 }
 
+
 export default function ExerciseDemoModal({ exerciseId, onClose, onSelectExercise }) {
   const [mounted, setMounted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -1002,16 +1004,8 @@ export default function ExerciseDemoModal({ exerciseId, onClose, onSelectExercis
 
   useEffect(() => {
     setIsPlaying(true);
+    setSlowMo(false);
   }, [exerciseId]);
-
-  useEffect(() => {
-    if (!exerciseId) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [exerciseId, onClose]);
 
   if (!demo || !mounted) return null;
 
@@ -1025,14 +1019,8 @@ export default function ExerciseDemoModal({ exerciseId, onClose, onSelectExercis
     onSelectExercise(next.id);
   };
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${demo.name} form guide`}
-    >
+  return (
+    <Modal label={`${demo.name} form guide`} onClose={onClose}>
       <div
         className="w-full max-w-2xl rounded-2xl border border-white/15 bg-[#11151C] text-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -1193,12 +1181,11 @@ export default function ExerciseDemoModal({ exerciseId, onClose, onSelectExercis
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed border-t border-white/[0.06] pt-3">
+          <p className="text-[11px] text-slate-400 leading-relaxed border-t border-white/[0.06] pt-3">
             <strong className="text-slate-400">Basic visual guide only:</strong> Josh is not a doctor or certified personal trainer. Warm up properly, work within your limits, consult a medical professional if you have injuries or health conditions, and stop immediately if you feel pain or dizziness.
           </p>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   );
 }

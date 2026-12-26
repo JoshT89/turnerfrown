@@ -33,7 +33,7 @@ const SPIRAL_PRESETS = [
     id: 'future',
     thought: 'What if something goes wrong next?',
     reframe:
-      'That’s just my head guessing the worst about the future, not what’s actually happening right now. Today, right here, I’m alright.',
+      'That’s just my head guessing the worst about the future, not what’s actually happening right now. What do I need right now, and who could I ask for help?',
     anchor: 'PRESENT',
   },
   {
@@ -63,7 +63,7 @@ const BREATH_PHASES = [
   { label: 'Inhale', hint: 'Through your nose', seconds: 4, scale: 'scale-110' },
   { label: 'Hold', hint: 'Keep shoulders dropped', seconds: 4, scale: 'scale-110' },
   { label: 'Exhale', hint: 'Slow and controlled', seconds: 4, scale: 'scale-90' },
-  { label: 'Hold', hint: 'Empty lungs, steady mind', seconds: 4, scale: 'scale-90' },
+  { label: 'Hold', hint: 'Only if comfortable', seconds: 4, scale: 'scale-90' },
 ];
 
 const COMFORT_ZONE_IDEAS = [
@@ -101,7 +101,7 @@ const COMFORT_ZONE_IDEAS = [
   },
   {
     tag: 'Discipline',
-    idea: 'Finish your morning shower with 30 seconds on cold.',
+    idea: 'Try leaving your phone in another room for the first ten minutes of the day.',
   },
   {
     tag: 'Brotherhood',
@@ -110,7 +110,6 @@ const COMFORT_ZONE_IDEAS = [
 ];
 
 export default function MentalHealthPage() {
-  const [isVisible, setIsVisible] = useState(false);
   const [checkedItems, setCheckedItems] = useState({});
   const [mateModalOpen, setMateModalOpen] = useState(false);
 
@@ -122,9 +121,10 @@ export default function MentalHealthPage() {
 
   // Box Breathing state
   const [breathingActive, setBreathingActive] = useState(false);
-  const [phaseIdx, setPhaseIdx] = useState(0);
-  const [phaseCountdown, setPhaseCountdown] = useState(4);
-  const [completedCycles, setCompletedCycles] = useState(0);
+  const [breathSeconds, setBreathSeconds] = useState(0);
+  const phaseIdx = Math.floor(breathSeconds / 4) % BREATH_PHASES.length;
+  const phaseCountdown = 4 - (breathSeconds % 4);
+  const completedCycles = Math.floor(breathSeconds / (4 * BREATH_PHASES.length));
 
   // Comfort Zone Challenge state (Step 4)
   const [comfortIdx, setComfortIdx] = useState(0);
@@ -132,25 +132,16 @@ export default function MentalHealthPage() {
   const [completedChallenges, setCompletedChallenges] = useState({});
 
   useEffect(() => {
-    setIsVisible(true);
-  }, []);
-
-  useEffect(() => {
     if (!breathingActive) return;
-    const timer = setInterval(() => {
-      setPhaseCountdown((prev) => {
-        if (prev <= 1) {
-          setPhaseIdx((currPhase) => {
-            const next = (currPhase + 1) % BREATH_PHASES.length;
-            if (next === 0) setCompletedCycles((c) => c + 1);
-            return next;
-          });
-          return 4;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => setBreathSeconds((seconds) => seconds + 1), 1000);
+    const pauseWhenHidden = () => {
+      if (document.hidden) setBreathingActive(false);
+    };
+    document.addEventListener('visibilitychange', pauseWhenHidden);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', pauseWhenHidden);
+    };
   }, [breathingActive]);
 
   const joshStory = {
@@ -185,7 +176,7 @@ export default function MentalHealthPage() {
         tag: 'Triumph',
         title: 'The Transformation',
         content:
-          "Today, I wake up genuinely excited about life. The tools I learnt did not just help me survive, they helped me thrive. Now I share these same strategies that essentially saved my life. Understanding the difference between depression and anxiety was crucial: depression typically involves uncontrollable thoughts about the past, whilst anxiety focuses on uncontrollable thoughts about the future. My advice is to reach out for help and support, and keep reaching until you find the right person. Surround yourself with positive people and learn to enjoy your own company. This is both key and incredibly powerful — learning to enjoy your own company generally makes you care less about what others think, and helps reduce the toxic people in your life if you have any. Finally, step outside your comfort zone regularly, it builds confidence in ways you can't imagine.",
+          "Today, I wake up genuinely excited about life. The tools I learnt did not just help me survive, they helped me thrive. Now I share these same strategies that essentially saved my life. I realised how much time I spent worrying about what might happen next. Everyone experiences anxiety and depression differently. My advice is to reach out for help and support, and keep reaching until you find the right person. Surround yourself with positive people and learn to enjoy your own company. This is both key and incredibly powerful — learning to enjoy your own company generally makes you care less about what others think, and helps reduce the toxic people in your life if you have any. Finally, step outside your comfort zone regularly, it builds confidence in ways you can't imagine.",
         emotion: 'triumph',
       },
     ],
@@ -328,7 +319,7 @@ export default function MentalHealthPage() {
       const headerOffset = 96;
       const elementPosition = step1Element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+      window.scrollTo({ top: offsetPosition, behavior: 'auto' });
     }
   };
 
@@ -343,7 +334,7 @@ export default function MentalHealthPage() {
 
         <div className="relative container mx-auto px-4">
           <div className="grid lg:grid-cols-12 gap-10 items-center">
-            <div className={`lg:col-span-7 transition-all duration-700 ${isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+            <div className="lg:col-span-7 transition-all duration-700 animate-slide-up">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-mono uppercase tracking-widest text-sky-300 mb-5">
                 <Brain className="w-3.5 h-3.5" />
                 Mental Health
@@ -372,6 +363,10 @@ export default function MentalHealthPage() {
                 </div>
               </div>
 
+              <p className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm text-slate-200">
+                These tools are for reflection. Nobody monitors your entries. If you or someone else is in immediate danger in the UK, call <a className="font-bold text-amber-300 underline" href="tel:999">999</a> or go to A&amp;E.
+                {' '}<a className="underline" href="#support">Find someone to talk to</a>
+              </p>
               <div className="flex flex-wrap gap-3">
                 <Button
                   size="lg"
@@ -381,21 +376,21 @@ export default function MentalHealthPage() {
                   Jump to the 5 Steps
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
-                <a href="#circuit-breaker">
-                  <Button
+                <Button asChild
                     size="lg"
                     variant="outline"
                     className="rounded-full border-white/15 bg-white/[0.04] hover:bg-white/10 text-white font-semibold px-7 py-6 text-base"
                   >
+                  <a href="#circuit-breaker">
                     <Wind className="mr-2 w-4 h-4 text-amber-400" />
                     Reset Your Head Now
-                  </Button>
-                </a>
+                  </a>
+                </Button>
               </div>
             </div>
 
             {/* Upgraded Interactive 3D Neural Sphere */}
-            <div className={`lg:col-span-5 transition-all duration-700 delay-150 ${isVisible ? 'animate-scale-in' : 'opacity-0'}`}>
+            <div className="lg:col-span-5 transition-all duration-700 delay-150 animate-scale-in">
               <BrainModel />
             </div>
           </div>
@@ -419,7 +414,7 @@ export default function MentalHealthPage() {
 
           <div className="grid lg:grid-cols-12 gap-6">
             {/* Left: Thought Circuit Breaker */}
-            <div className="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div className="min-w-0 lg:col-span-7 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-4">
                   <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-amber-400">
@@ -428,6 +423,8 @@ export default function MentalHealthPage() {
                   </span>
                   <button
                     onClick={() => {
+                      setCustomThought('');
+                      setSelectedPreset(SPIRAL_PRESETS[0]);
                       setFlipped(false);
                       setAnchorReps(0);
                     }}
@@ -441,6 +438,7 @@ export default function MentalHealthPage() {
                   {SPIRAL_PRESETS.map((preset) => (
                     <button
                       key={preset.id}
+                      aria-pressed={selectedPreset.id === preset.id && !customThought}
                       onClick={() => {
                         setSelectedPreset(preset);
                         setCustomThought('');
@@ -458,15 +456,24 @@ export default function MentalHealthPage() {
                   ))}
                 </div>
 
+                <label htmlFor="thought" className="block text-sm text-slate-300 mb-2">Your own thought (optional)</label>
+                <p className="text-xs text-slate-400 mb-2" id="thought-note">This stays on this page. The prompts are prewritten and cannot assess what you type. Reset clears your text.</p>
                 <input
+                  id="thought"
+                  aria-describedby="thought-note"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoCorrect="off"
+                  maxLength={400}
                   type="text"
                   value={customThought}
                   onChange={(e) => {
                     setCustomThought(e.target.value);
+                    setAnchorReps(0);
                     setFlipped(false);
                   }}
                   placeholder="Or type the thought looping in your head right now..."
-                  className="w-full rounded-xl border border-white/10 bg-[#0B0E14] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-sky-500/60 focus:outline-none mb-5"
+                  className="w-full rounded-xl border border-white/10 bg-[#0B0E14] px-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-sky-500/60 focus:outline-none mb-5"
                 />
 
                 {/* Flip Display Box */}
@@ -480,28 +487,28 @@ export default function MentalHealthPage() {
                   {!flipped ? (
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-widest text-red-400 block mb-2">
-                        Negative Loop Detected
+                        A thought to reflect on
                       </span>
-                      <p className="text-lg font-semibold text-white">
+                      <p className="text-lg font-semibold text-white [overflow-wrap:anywhere]">
                         &ldquo;{customThought.trim() || selectedPreset.thought}&rdquo;
                       </p>
                       <p className="text-xs text-slate-400 mt-3">
-                        Recognise it for what it is: just a thought, not a fact. Ready to break it?
+                        What do you know for sure? Is there something you need help with?
                       </p>
                     </div>
                   ) : (
                     <div className="space-y-4 animate-fade-in">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">
-                          Spiral Interrupted ✓
+                          A different perspective
                         </span>
                         <span className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                          Anchor: {selectedPreset.anchor}
+                          Anchor: {customThought.trim() ? 'PAUSE' : selectedPreset.anchor}
                         </span>
                       </div>
                       <p className="text-base sm:text-lg font-medium text-white leading-relaxed">
                         {customThought.trim()
-                          ? 'Recognised as a negative spiral. I do not need to solve everything this minute — I can focus on the single next right action right in front of me.'
+                          ? 'I can take a moment to ask what would help me feel safe. I can reach out to someone I trust.'
                           : selectedPreset.reframe}
                       </p>
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
@@ -513,7 +520,7 @@ export default function MentalHealthPage() {
                           onClick={() => setAnchorReps((r) => r + 1)}
                           className="rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-4"
                         >
-                          Say &ldquo;{selectedPreset.anchor}&rdquo; {anchorReps > 0 ? `×${anchorReps}` : ''}
+                          Say &ldquo;{customThought.trim() ? 'PAUSE' : selectedPreset.anchor}&rdquo; {anchorReps > 0 ? `×${anchorReps}` : ''}
                         </Button>
                       </div>
                     </div>
@@ -548,6 +555,7 @@ export default function MentalHealthPage() {
                 </span>
               </div>
 
+              <p className="text-sm text-slate-300">Keep breathing comfortably. Skip any hold that feels difficult. Stop if you feel dizzy or unwell. <a href="https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/" className="text-sky-300 underline">Gentle NHS breathing exercise</a></p>
               {/* Animated Breathing Ring */}
               <div className="relative my-4 flex items-center justify-center w-48 h-48">
                 <div
@@ -570,7 +578,7 @@ export default function MentalHealthPage() {
                     {breathingActive ? `${phaseCountdown}s` : '4·4·4·4'}
                   </div>
                   <div className="text-xs text-slate-400 mt-1">
-                    {breathingActive ? activeBreath.hint : 'Quick 1-minute breather to calm your head'}
+                    {breathingActive ? activeBreath.hint : 'Go at your own pace'}
                   </div>
                 </div>
               </div>
@@ -594,9 +602,7 @@ export default function MentalHealthPage() {
                   variant="outline"
                   onClick={() => {
                     setBreathingActive(false);
-                    setPhaseIdx(0);
-                    setPhaseCountdown(4);
-                    setCompletedCycles(0);
+                    setBreathSeconds(0);
                   }}
                   className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 py-5 px-4"
                   aria-label="Reset breathing timer"
@@ -608,13 +614,13 @@ export default function MentalHealthPage() {
           </div>
 
           {/* Clear Personal-Opinion & Non-Medical Disclaimer Strip */}
-          <div className="mt-6 rounded-xl border border-white/10 bg-[#0B0E14] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
+          <div id="support" className="mt-6 rounded-xl border border-white/10 bg-[#0B0E14] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400">
             <p className="leading-relaxed">
               <strong className="text-slate-200">Personal opinion only — I&apos;m not a doctor or therapist.</strong>{' '}
-              Everything on this page is based on my own experience and nothing you type or tick is saved or sent anywhere. If you&apos;re struggling or in crisis, please speak to your GP, call{' '}
-              <a href="tel:116123" className="text-amber-400 hover:underline font-mono">Samaritans (116 123)</a>,{' '}
-              <a href="tel:0800585858" className="text-amber-400 hover:underline font-mono">CALM (0800 58 58 58)</a>, or{' '}
-              <a href="tel:111" className="text-amber-400 hover:underline font-mono">NHS 111</a>.
+              Please talk to a healthcare professional about treatment or medication. If you need to talk, contact your GP or call{' '}
+              <a href="tel:116123" className="text-amber-400 underline underline-offset-2 font-mono">Samaritans (116 123)</a>,{' '}
+              <a href="tel:0800585858" className="text-amber-400 underline underline-offset-2 font-mono">CALM (0800 58 58 58)</a>, or{' '}
+              <a href="tel:111" className="text-amber-400 underline underline-offset-2 font-mono">NHS 111 in England</a>.
             </p>
             <Link
               href="/legal"
@@ -637,7 +643,7 @@ export default function MentalHealthPage() {
               {joshStory.title}
             </h2>
             <p className="text-lg text-slate-400">
-              Here&apos;s my actual story — the rough patch, what finally clicked, and what helped turn things round.
+              Here&apos;s my actual story — the rough patch, what finally clicked, and what helped turn things round. My experience of therapy and medication is personal. Your GP can help you explore your options.
             </p>
           </div>
 
@@ -697,8 +703,8 @@ export default function MentalHealthPage() {
                     {completedCount}/{totalActionItems} ({overallProgress}%)
                   </span>
                 </div>
-                <Progress value={overallProgress} className="h-2 bg-white/10" />
-                <p className="text-[11px] text-slate-500 mt-2">
+                <Progress aria-label="Overall checklist progress" value={overallProgress} className="h-2 bg-white/10" />
+                <p className="text-[11px] text-slate-400 mt-2">
                   Tap action items below to track where you&apos;re at today.
                 </p>
               </div>
@@ -710,7 +716,6 @@ export default function MentalHealthPage() {
                   (_, idx) => checkedItems[`${guide.step}-${idx}`]
                 ).length;
                 const stepPct = Math.round((stepCheckedCount / guide.actionItems.length) * 100);
-                const milestonePct = Math.round((guide.step / stepGuide.length) * 100);
 
                 return (
                   <div
@@ -760,6 +765,7 @@ export default function MentalHealthPage() {
                               return (
                                 <li key={idx}>
                                   <button
+                                    aria-pressed={checked}
                                     onClick={() => toggleActionItem(guide.step, idx)}
                                     className={`w-full text-left flex items-start gap-3 rounded-xl border px-3.5 py-2.5 transition-all ${
                                       checked
@@ -770,7 +776,7 @@ export default function MentalHealthPage() {
                                     {checked ? (
                                       <CheckCircle2 className="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" />
                                     ) : (
-                                      <Circle className="w-5 h-5 text-slate-500 mt-0.5 flex-shrink-0" />
+                                      <Circle className="w-5 h-5 text-slate-400 mt-0.5 flex-shrink-0" />
                                     )}
                                     <span className={`text-sm sm:text-base ${checked ? 'line-through opacity-80' : ''}`}>
                                       {item}
@@ -784,19 +790,18 @@ export default function MentalHealthPage() {
 
                         <div className="md:col-span-4 flex items-center justify-center">
                           <div className="w-full rounded-2xl border border-white/[0.07] bg-[#0B0E14] p-5 text-center">
-                            <div className="text-[11px] font-mono uppercase tracking-widest text-slate-500 mb-1">
-                              {stepCheckedCount > 0 ? 'Step Checked' : 'Journey Milestone'}
+                            <div className="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-1">
+                              Step progress
                             </div>
                             <div className="font-display text-6xl font-extrabold text-sky-400 leading-none mb-2">
-                              {stepCheckedCount > 0 ? `${stepPct}%` : `${milestonePct}%`}
+                              {stepPct}%
                             </div>
                             <p className="text-xs font-mono text-slate-400 mb-3">
-                              {stepCheckedCount > 0
-                                ? `${stepCheckedCount} of ${guide.actionItems.length} done`
-                                : 'Complete'}
+                              {stepCheckedCount} of {guide.actionItems.length} done
                             </p>
                             <Progress
-                              value={stepCheckedCount > 0 ? stepPct : milestonePct}
+                              aria-label={guide.title}
+                              value={stepPct}
                               className="h-2 bg-white/10"
                             />
                           </div>
@@ -835,6 +840,7 @@ export default function MentalHealthPage() {
                                 <Button
                                   size="sm"
                                   variant="outline"
+                                  aria-expanded={showAllComfortIdeas}
                                   onClick={() => setShowAllComfortIdeas((v) => !v)}
                                   className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-slate-200 text-xs"
                                 >
@@ -877,7 +883,7 @@ export default function MentalHealthPage() {
                                 }`}
                               >
                                 <CheckCircle2 className="w-4 h-4 mr-1.5" />
-                                {completedChallenges[comfortIdx] ? 'Challenge Done ✓' : "I'll Do This"}
+                                {completedChallenges[comfortIdx] ? 'Challenge Done ✓' : 'Mark as Done'}
                               </Button>
                             </div>
 
@@ -889,6 +895,7 @@ export default function MentalHealthPage() {
                                   return (
                                     <button
                                       key={idx}
+                                      aria-pressed={done}
                                       onClick={() => {
                                         setComfortIdx(idx);
                                         setCompletedChallenges((prev) => ({
@@ -905,7 +912,7 @@ export default function MentalHealthPage() {
                                       {done ? (
                                         <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
                                       ) : (
-                                        <Circle className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />
+                                        <Circle className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
                                       )}
                                       <div>
                                         <span className="font-mono text-[10px] uppercase tracking-wider text-amber-400 block">
@@ -942,7 +949,7 @@ export default function MentalHealthPage() {
                 Take One Small Step
               </h2>
               <p className="text-lg sm:text-xl text-slate-300 mb-8">
-                A small next step can make a real difference. Pick what feels right for you — or drop me a message if you want to share your own story.
+                Start with one small step. If you have feedback about this page, you can email me. Please leave personal health details out of your message.
               </p>
               <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
                 <Button
@@ -960,7 +967,7 @@ export default function MentalHealthPage() {
                   className="border-white/20 bg-white/[0.05] text-white hover:bg-white/15 font-bold px-8 py-6 rounded-full text-base"
                 >
                   <MessageSquare className="mr-2 w-4 h-4 text-amber-400" />
-                  Share Your Story
+                  Send Site Feedback
                   <ArrowRight className="ml-2 w-4 h-4" />
                 </Button>
               </div>
@@ -973,7 +980,6 @@ export default function MentalHealthPage() {
         isOpen={mateModalOpen}
         onClose={() => setMateModalOpen(false)}
         initialTab="josh"
-        contextNote="Sharing my mental health story"
       />
     </div>
   );

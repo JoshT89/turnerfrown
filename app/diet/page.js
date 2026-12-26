@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,18 +21,18 @@ import {
 } from 'lucide-react';
 
 export default function DietPage() {
-  const [isVisible, setIsVisible] = useState(false);
   const [selectedMealIds, setSelectedMealIds] = useState([
     'josh-breakfast',
     'josh-lunch',
     'josh-dinner',
   ]);
-  const [pintsLogged, setPintsLogged] = useState(2);
+  const [pintsLogged, setPintsLogged] = useState(0);
   const [copiedList, setCopiedList] = useState(false);
-
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+  const [manualList, setManualList] = useState('');
+  const resetCopy = () => {
+    setCopiedList(false);
+    setManualList('');
+  };
 
   const recipes = [
     {
@@ -55,13 +55,11 @@ export default function DietPage() {
       instructions: [
         'Mix Greek yoghurt with honey in a bowl',
         'Add porridge oats and chia seeds, stir well',
-        'Top with frozen berries (thawed or microwaved for 30 seconds) and mixed nuts',
+        'Prepare berries according to the pack, cooking and cooling first if required. Add the berries and nuts.',
         'Let sit for 5 minutes to allow oats to soften',
         'Enjoy immediately for best texture',
       ],
       macros: { protein: '22g', carbs: '42g', fat: '16g', calories: '380' },
-      totalCost: '£1.92',
-      costBreakdown: 'Total cost per serving: £1.92 (vs £4-6 at cafes!)',
     },
     {
       id: 'power-2',
@@ -76,7 +74,7 @@ export default function DietPage() {
         { item: 'Lidl Crownfield Turkey Breast Fillets (400g)', amount: '150g', category: 'Protein', price: '£2.99', pricePerServing: '£1.12' },
         { item: 'Aldi Bramwells Sweet Potatoes (1kg)', amount: '200g', category: 'Carbs', price: '£1.29', pricePerServing: '£0.26' },
         { item: 'Aldi Bramwells Frozen Broccoli (1kg)', amount: '100g', category: 'Vegetables', price: '£1.49', pricePerServing: '£0.15' },
-        { item: 'Lidl Crownfield Olive Oil (500ml)', amount: '1 tbsp', category: 'Healthy Fats', price: '£2.99', pricePerServing: '£0.06' },
+        { item: 'Lidl Crownfield Olive Oil (500ml)', amount: '1 tbsp', category: 'Healthy Fats', price: '£2.99', pricePerServing: '£0.09' },
         { item: 'Aldi Bramwells Garlic (3 pack)', amount: '2 cloves', category: 'Flavour', price: '£0.45', pricePerServing: '£0.03' },
         { item: 'Lidl Crownfield Mixed Herbs (25g)', amount: '1 tsp', category: 'Spices', price: '£0.85', pricePerServing: '£0.01' },
       ],
@@ -84,13 +82,11 @@ export default function DietPage() {
         'Dice sweet potato into 1cm cubes and microwave for 4-5 minutes until tender',
         'Season turkey breast with mixed herbs and garlic',
         'Heat olive oil in a pan over medium-high heat',
-        'Cook turkey for 4-5 minutes per side until golden and cooked through',
-        'Steam broccoli for 3-4 minutes until bright green',
+        'Cook turkey thoroughly. Check the centre with a clean probe for 70°C for at least 2 minutes.',
+        'Cook frozen broccoli according to the pack until steaming hot throughout.',
         'Slice turkey and serve over sweet potato with broccoli',
       ],
       macros: { protein: '38g', carbs: '35g', fat: '14g', calories: '420' },
-      totalCost: '£2.63',
-      costBreakdown: 'Total cost per serving: £2.63 (vs £8-12 at meal prep services!)',
     },
     {
       id: 'power-3',
@@ -101,24 +97,22 @@ export default function DietPage() {
       difficulty: 'Medium',
       description: 'A simple, filling meal with budget-friendly ingredients.',
       ingredients: [
-        { item: 'Aldi Ashfield Farm Chicken Breast Fillets (650g)', amount: '400g', category: 'Protein', price: '£3.99', pricePerServing: '£2.46' },
-        { item: 'Lidl Crownfield Couscous (500g)', amount: '200g', category: 'Carbs', price: '£1.25', pricePerServing: '£0.50' },
-        { item: 'Aldi Bramwells Frozen Broccoli (1kg)', amount: '300g', category: 'Vegetables', price: '£1.49', pricePerServing: '£0.45' },
-        { item: 'Lidl Crownfield Olive Oil (500ml)', amount: '2 tbsp', category: 'Healthy Fats', price: '£2.99', pricePerServing: '£0.12' },
-        { item: 'Aldi Bramwells Garlic (3 pack)', amount: '3 cloves', category: 'Flavour', price: '£0.45', pricePerServing: '£0.05' },
-        { item: 'Lidl Crownfield Mixed Herbs (25g)', amount: '2 tsp', category: 'Spices', price: '£0.85', pricePerServing: '£0.02' },
+        { item: 'Aldi Ashfield Farm Chicken Breast Fillets (650g)', amount: '400g', category: 'Protein', price: '£3.99', pricePerServing: '£0.62' },
+        { item: 'Lidl Crownfield Couscous (500g)', amount: '200g', category: 'Carbs', price: '£1.25', pricePerServing: '£0.13' },
+        { item: 'Aldi Bramwells Frozen Broccoli (1kg)', amount: '300g', category: 'Vegetables', price: '£1.49', pricePerServing: '£0.11' },
+        { item: 'Lidl Crownfield Olive Oil (500ml)', amount: '2 tbsp', category: 'Healthy Fats', price: '£2.99', pricePerServing: '£0.04' },
+        { item: 'Aldi Bramwells Garlic (3 pack)', amount: '3 cloves', category: 'Flavour', price: '£0.45', pricePerServing: '£0.01' },
+        { item: 'Lidl Crownfield Mixed Herbs (25g)', amount: '2 tsp', category: 'Spices', price: '£0.85', pricePerServing: '£0.01' },
       ],
       instructions: [
         'Cook couscous according to package directions (usually 1:1 ratio with boiling water)',
         'Season chicken breast with mixed herbs and garlic',
         'Heat olive oil in a large pan over medium-high heat',
-        'Cook chicken for 6-7 minutes per side until done',
-        'Steam broccoli until tender-crisp',
+        'Cook chicken thoroughly. Check the centre with a clean probe for 70°C for at least 2 minutes.',
+        'Cook frozen broccoli as directed on the pack until steaming hot.',
         'Slice chicken and serve over couscous with broccoli',
       ],
       macros: { protein: '40g', carbs: '35g', fat: '12g', calories: '395' },
-      totalCost: '£3.60',
-      costBreakdown: 'Total cost per serving: £3.60 (vs £10-15 at restaurants!)',
     },
     {
       id: 'power-4',
@@ -139,14 +133,12 @@ export default function DietPage() {
       ],
       instructions: [
         'Add almond milk and ice cubes to blender first',
-        'Add frozen spinach, banana, and peanut butter',
+        'Follow the spinach pack instructions. If cooking is required, cook thoroughly and cool before blending. Add the prepared spinach, banana and peanut butter.',
         'Finally add protein powder on top',
         'Blend on high for 60-90 seconds until smooth',
         'Pour into a large glass and enjoy immediately',
       ],
       macros: { protein: '32g', carbs: '28g', fat: '12g', calories: '340' },
-      totalCost: '£1.22',
-      costBreakdown: 'Total cost per serving: £1.22 (vs £4-6 at smoothie bars!)',
     },
     {
       id: 'power-5',
@@ -169,20 +161,19 @@ export default function DietPage() {
       instructions: [
         'Heat olive oil in a non-stick pan over medium heat',
         'Add sliced mushrooms and garlic, cook for 3-4 minutes until golden',
-        'Add frozen spinach and cook for 1-2 minutes until wilted',
+        'Cook the frozen spinach as directed on the pack until steaming hot throughout.',
         'Crack eggs into a bowl, add mixed herbs and whisk lightly',
-        'Pour eggs over vegetables and scramble gently for 2-3 minutes',
+        'Pour eggs over vegetables and scramble gently until fully set.',
         'Serve hot with toasted wholemeal bread',
       ],
       macros: { protein: '24g', carbs: '18g', fat: '16g', calories: '320' },
-      totalCost: '£1.24',
-      costBreakdown: 'Total cost per serving: £1.24 (vs £6-8 at cafes!)',
     },
     {
       id: 'power-6',
+      alternatives: true,
       title: 'Healthy Snack Alternatives',
       category: 'Snacks',
-      prepTime: '5 min',
+      prepTime: 'Varies',
       servings: 1,
       difficulty: 'Easy',
       description:
@@ -197,16 +188,13 @@ export default function DietPage() {
         { item: 'Aldi Bramwells Dark Chocolate (70% cocoa, 100g)', amount: '15g', category: 'Sweet Treat', price: '£1.29', pricePerServing: '£0.19' },
       ],
       instructions: [
-        'Sweet Option 1: Mix yoghurt with berries and honey cereal for a protein-packed parfait',
+        'Prepare frozen berries as directed on the pack, cooking and cooling first where required. Mix with yoghurt and cereal.',
         'Sweet Option 2: Melt dark chocolate and drizzle over mixed nuts for healthy chocolate nuts',
-        'Savory Option 1: Air-fry chicken strips with mixed herbs for protein bites',
+        'For chicken bites, follow the pack instructions. Check the centre of the thickest strip reaches 70°C for at least 2 minutes.',
         'Savory Option 2: Pop popcorn kernels and season with mixed herbs instead of salt',
-        'Quick Option: Grab a handful of mixed nuts and berries for instant energy',
-        'All snacks are ready in under 5 minutes and much healthier than processed treats',
+        'For a quick option, combine nuts with the prepared berries.',
       ],
       macros: { protein: '18g', carbs: '25g', fat: '14g', calories: '280' },
-      totalCost: '£1.47',
-      costBreakdown: 'Total cost per serving: £1.47 (vs £3-5 for unhealthy snacks!)',
     },
   ];
 
@@ -219,7 +207,7 @@ export default function DietPage() {
       servings: 1,
       difficulty: 'Easy',
       description:
-        "Josh's usual grab-and-go breakfast: filling oats, fibre, healthy fats and slow-release casein protein. Use sealable conatiner so you can shake it up and go",
+        "Josh's usual grab-and-go breakfast: filling oats, fibre, healthy fats and slow-release casein protein. Use a sealable container so you can shake it up and go",
       ingredients: [
         { item: 'Apple', amount: '1', category: 'Fruit', price: '£1.50 / 6 pack', pricePerServing: '£0.25' },
         { item: 'Organic oats', amount: '50g', category: 'Carbs', price: '£2.50 / 1kg', pricePerServing: '£0.13' },
@@ -228,7 +216,7 @@ export default function DietPage() {
         { item: 'Casein protein powder', amount: '30g', category: 'Protein', price: '£25.00 / 1kg', pricePerServing: '£0.75' },
         { item: 'Chia seeds', amount: '10g', category: 'Fibre', price: '£2.00 / 200g', pricePerServing: '£0.10' },
         { item: 'Peanut butter', amount: '15g', category: 'Healthy fats', price: '£1.80 / 340g', pricePerServing: '£0.08' },
-        { item: 'Milk', amount: '200ml', category: 'Liquid', price: '£1.55 / 2 pints', pricePerServing: '£0.22' },
+        { item: 'Milk', amount: '200ml', category: 'Liquid', price: '£1.55 / 2 pints', pricePerServing: '£0.27' },
       ],
       instructions: [
         'Add oats, flaxseed, cocoa, casein and chia seeds to a lidded pot.',
@@ -237,8 +225,6 @@ export default function DietPage() {
         'Leave overnight in the fridge, or eat after a few minutes once the oats have softened.',
       ],
       macros: { protein: '35g', carbs: '55g', fat: '17g', calories: '510' },
-      totalCost: '£1.68',
-      costBreakdown: 'Approximate cost per serving: £1.68',
     },
     {
       id: 'josh-banana',
@@ -256,8 +242,6 @@ export default function DietPage() {
         'Eat it when you need a quick energy boost before lunch.',
       ],
       macros: { protein: '1g', carbs: '27g', fat: '0g', calories: '105' },
-      totalCost: '£0.18',
-      costBreakdown: 'Approximate cost per serving: £0.18',
     },
     {
       id: 'josh-lunch',
@@ -277,12 +261,10 @@ export default function DietPage() {
       instructions: [
         'Toast the sourdough.',
         'Crack four eggs into a bowl and whisk with a pinch of seasoning.',
-        'Cook gently in a non-stick pan, stirring until softly scrambled.',
+        'Cook gently in a non-stick pan, stirring until the eggs are set.',
         'Serve over the toast with cottage cheese, or heat and add baked beans.',
       ],
       macros: { protein: '35g', carbs: '40g', fat: '25g', calories: '540' },
-      totalCost: '£1.62',
-      costBreakdown: 'Approximate cost per serving: £1.62',
     },
     {
       id: 'josh-dinner',
@@ -302,15 +284,13 @@ export default function DietPage() {
         { item: 'Packet sauce', amount: '1 packet', category: 'Sauce', price: '£0.75 each', pricePerServing: '£0.38' },
       ],
       instructions: [
-        'Dice the chicken or brown the beef in a large pan.',
+        'Dice the chicken, then cook the chicken or beef mince thoroughly in a large pan. Use a clean probe to check the centre reaches 70°C for at least 2 minutes.',
         'Add onion, red pepper and garlic; cook until softened.',
-        'Add frozen vegetables and cook through.',
+        'Cook the frozen vegetables as directed on the packaging until steaming hot.',
         'Stir in the packet sauce with the water stated on the pack and simmer until hot.',
         'Split between two bowls; serve with rice, pasta or potatoes if wanted.',
       ],
       macros: { protein: '38g', carbs: '25g', fat: '15g', calories: '390' },
-      totalCost: '£2.76',
-      costBreakdown: 'Approximate cost per serving: £2.76, excluding an optional side',
     },
     {
       id: 'josh-dessert',
@@ -332,14 +312,13 @@ export default function DietPage() {
         'Eat straight away while the chocolate is still warm.',
       ],
       macros: { protein: '20g', carbs: '13g', fat: '14g', calories: '250' },
-      totalCost: '£0.88',
-      costBreakdown: 'Approximate cost per serving: £0.88',
     },
     {
       id: 'josh-snacks',
+      alternatives: true,
       title: 'Easy Healthy Protein Options',
       category: 'Snacks & quick lunches',
-      prepTime: '2-15 min',
+      prepTime: 'Varies',
       servings: 1,
       difficulty: 'Easy',
       description:
@@ -348,7 +327,7 @@ export default function DietPage() {
         { item: 'Tinned mackerel', amount: '1 tin', category: 'Protein & omega-3', price: '£0.90 each', pricePerServing: '£0.90' },
         { item: 'Chicken breast', amount: '150g portion', category: 'Lean protein', price: '£4.00 / 500g', pricePerServing: '£1.20' },
         { item: 'Turkey slices (97% meat)', amount: '100g pack', category: 'Lean protein', price: '£2.00 / pack', pricePerServing: '£2.00' },
-        { item: 'Lidl Birchwood chicken legs (6-pack)', amount: '2 legs', category: 'Protein (over 23g)', price: 'Check in-store price', pricePerServing: '1/3 of pack' },
+        { item: 'Lidl Birchwood chicken legs (6-pack)', amount: '2 legs', category: 'Protein', price: 'Check in-store price', pricePerServing: '1/3 of pack' },
         { item: 'High-percentage guacamole dip', amount: '50g', category: 'Healthy fats', price: '£1.50 / pot', pricePerServing: '£0.38' },
         { item: 'Tinned tuna', amount: '1 tin', category: 'Lean protein', price: '£0.80 each', pricePerServing: '£0.80' },
         { item: 'Eggs', amount: '2 boiled eggs', category: 'Protein', price: '£2.25 / 12 pack', pricePerServing: '£0.38' },
@@ -360,19 +339,21 @@ export default function DietPage() {
       instructions: [
         'Keep tinned mackerel, tuna and beans at work or in the cupboard for fast protein options.',
         'Check Tesco Clubcard offers for protein deals on chicken, beef and turkey; cook chicken breast in batches for the fridge.',
-        'For a quick Lidl lunch, roast or air-fry two chicken legs from the six-pack and serve with high-percentage guacamole. Two legs provide over 23g protein; check the label and in-store price when you buy.',
+        'For a quick Lidl lunch, roast or air-fry two chicken legs from the six-pack and serve with high-percentage guacamole. Check the thickest part away from bone reaches 70°C for at least 2 minutes.',
         'When buying sliced meat, choose options with a high meat percentage, such as 97% turkey slices.',
         'Boiled eggs, cottage cheese and lentils are other cheap, filling choices to rotate through.',
         'Pack apples and bananas ahead of time so the healthy choice is the easy choice.',
       ],
       macros: { protein: '23g+', carbs: '20g', fat: '14g', calories: '300' },
-      totalCost: '£1.33',
-      costBreakdown:
-        'Examples vary: tinned fish, eggs, beans and cottage cheese are particularly budget-friendly protein staples.',
     },
   ];
 
-  const allMeals = [...joshDiet, ...recipes];
+  // Ingredient amounts describe the whole recipe. Cost and macros are per portion.
+  const allMeals = [...joshDiet, ...recipes].filter((meal) => !meal.alternatives);
+  const servingPence = (meal) => meal.ingredients.reduce(
+    (total, ingredient) => total + Math.round(parseNum(ingredient.pricePerServing) * 100), 0
+  );
+  const servingPrice = (meal) => '£' + (servingPence(meal) / 100).toFixed(2);
 
   const parseNum = (str) => {
     const match = String(str || '0').match(/[\d.]+/);
@@ -380,12 +361,14 @@ export default function DietPage() {
   };
 
   const toggleMealInPlan = (mealId) => {
+    resetCopy();
     setSelectedMealIds((prev) =>
       prev.includes(mealId) ? prev.filter((id) => id !== mealId) : [...prev, mealId]
     );
   };
 
   const loadJoshFullDay = () => {
+    resetCopy();
     setSelectedMealIds([
       'josh-breakfast',
       'josh-banana',
@@ -404,28 +387,30 @@ export default function DietPage() {
         carbs: acc.carbs + parseNum(meal.macros.carbs),
         fat: acc.fat + parseNum(meal.macros.fat),
         calories: acc.calories + parseNum(meal.macros.calories),
-        cost: acc.cost + parseNum(meal.totalCost),
+        pence: acc.pence + servingPence(meal),
         meals: [...acc.meals, meal],
       }),
-      { count: 0, protein: 0, carbs: 0, fat: 0, calories: 0, cost: 0, meals: [] }
+      { count: 0, protein: 0, carbs: 0, fat: 0, calories: 0, pence: 0, meals: [] }
     );
 
   const copyShoppingList = async () => {
     if (planTotals.meals.length === 0) return;
     const lines = [
-      `TURNERFROWN — DAILY SHOPPING LIST (~£${planTotals.cost.toFixed(2)}/day | ${Math.round(planTotals.protein)}g protein | ${Math.round(planTotals.calories)} kcal)`,
+      `TURNERFROWN — DAILY SHOPPING LIST (~£${(planTotals.pence / 100).toFixed(2)}/day | ${Math.round(planTotals.protein)}g protein | ${Math.round(planTotals.calories)} kcal)`,
       '',
     ];
     planTotals.meals.forEach((meal) => {
-      lines.push(`• ${meal.title} (${meal.totalCost})`);
+      lines.push(`• ${meal.title} (${servingPrice(meal)} per serving, amounts below make ${meal.servings})`);
       meal.ingredients.forEach((ing) => {
         lines.push(`   - ${ing.item}: ${ing.amount}`);
       });
     });
+    resetCopy();
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
     } catch {
-      // ignore
+      setManualList(lines.join('\n'));
+      return;
     }
     setCopiedList(true);
     setTimeout(() => setCopiedList(false), 2500);
@@ -434,7 +419,7 @@ export default function DietPage() {
   const nutritionTips = [
     {
       title: 'Drink Enough Water',
-      description: "Try to get around 3–4 pints of water in a day — makes a bigger difference to your energy and head than you'd think.",
+      description: "Water and other drinks count. Needs vary. Follow any fluid advice from your healthcare team. The log resets on reload.",
       icon: Droplets,
       accent: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
     },
@@ -494,9 +479,9 @@ export default function DietPage() {
                   >
                     {recipe.category}
                   </Badge>
-                  {recipe.totalCost && (
+                  {!recipe.alternatives && (
                     <Badge className="bg-white/10 text-white border border-white/15 font-mono text-[11px]">
-                      {recipe.totalCost}
+                      {servingPrice(recipe)} / serving
                     </Badge>
                   )}
                 </div>
@@ -520,15 +505,17 @@ export default function DietPage() {
           <div className="p-6">
             <p className="text-sm text-slate-400 mb-5 leading-relaxed">{recipe.description}</p>
 
-            {/* Macro Pills */}
+            {recipe.alternatives ? (
+              <p className="mb-5 text-sm text-amber-300">Choose one of these ideas. Portions vary, so this collection is excluded from the calculator.</p>
+            ) : (
             <div className="mb-5">
-              <h4 className="font-mono text-[11px] uppercase tracking-widest text-slate-500 mb-2">
+              <h4 className="font-mono text-[11px] uppercase tracking-widest text-slate-400 mb-2">
                 Macros per serving:
               </h4>
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="rounded-xl bg-[#0B0E14] border border-white/[0.06] py-2 px-1">
                   <div className="font-mono text-sm font-bold text-white">{recipe.macros.calories}</div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">kcal</div>
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">kcal</div>
                 </div>
                 <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 py-2 px-1">
                   <div className="font-mono text-sm font-bold text-emerald-300">{recipe.macros.protein}</div>
@@ -536,15 +523,16 @@ export default function DietPage() {
                 </div>
                 <div className="rounded-xl bg-[#0B0E14] border border-white/[0.06] py-2 px-1">
                   <div className="font-mono text-sm font-bold text-slate-200">{recipe.macros.carbs}</div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">Carbs</div>
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">Carbs</div>
                 </div>
                 <div className="rounded-xl bg-[#0B0E14] border border-white/[0.06] py-2 px-1">
                   <div className="font-mono text-sm font-bold text-slate-200">{recipe.macros.fat}</div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase">Fat</div>
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">Fat</div>
                 </div>
               </div>
             </div>
 
+            )}
             {/* Ingredients / Method Tabs */}
             <Tabs defaultValue="ingredients" className="w-full">
               <TabsList className="grid w-full grid-cols-2 bg-[#0B0E14] border border-white/[0.08] p-1 h-10 rounded-xl">
@@ -563,7 +551,7 @@ export default function DietPage() {
               </TabsList>
 
               <TabsContent value="ingredients" className="mt-3">
-                <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+                <div tabIndex={0} className="space-y-2 max-h-52 overflow-y-auto pr-1">
                   {recipe.ingredients.map((ingredient, idx) => (
                     <div
                       key={idx}
@@ -572,7 +560,7 @@ export default function DietPage() {
                       <div className="flex-1">
                         <span className="text-sm text-slate-200">{ingredient.item}</span>
                         {ingredient.price && (
-                          <div className="text-[11px] font-mono text-slate-500">
+                          <div className="text-[11px] font-mono text-slate-400">
                             {ingredient.price} • {ingredient.pricePerServing} per serving
                           </div>
                         )}
@@ -582,18 +570,14 @@ export default function DietPage() {
                       </span>
                     </div>
                   ))}
-                  {recipe.costBreakdown && (
-                    <div className="mt-3 p-2.5 bg-emerald-500/10 border border-emerald-500/25 rounded-xl">
-                      <div className="text-xs font-semibold text-emerald-300">
-                        {recipe.costBreakdown}
-                      </div>
-                    </div>
+                  {!recipe.alternatives && (
+                    <p className="text-xs text-emerald-300">Amounts make {recipe.servings} serving{recipe.servings === 1 ? '' : 's'}. Estimated cost per serving is {servingPrice(recipe)}.</p>
                   )}
                 </div>
               </TabsContent>
 
               <TabsContent value="instructions" className="mt-3">
-                <ol className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
+                <ol tabIndex={0} className="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                   {recipe.instructions.map((step, idx) => (
                     <li key={idx} className="text-sm text-slate-300 flex gap-2.5 leading-relaxed">
                       <span className="bg-amber-500/15 text-amber-400 border border-amber-500/30 w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-mono font-bold flex-shrink-0 mt-0.5">
@@ -609,8 +593,9 @@ export default function DietPage() {
         </div>
 
         {/* Add to Today's Fuel Button */}
-        <div className="px-6 pb-6">
+        {!recipe.alternatives && <div className="px-6 pb-6">
           <Button
+            aria-pressed={isAdded}
             onClick={() => toggleMealInPlan(recipe.id)}
             variant={isAdded ? 'default' : 'outline'}
             className={`w-full rounded-xl font-bold text-xs sm:text-sm py-5 transition-all ${
@@ -631,7 +616,7 @@ export default function DietPage() {
               </>
             )}
           </Button>
-        </div>
+        </div>}
       </div>
     );
   };
@@ -644,7 +629,7 @@ export default function DietPage() {
         <div className="absolute top-0 right-1/3 w-96 h-96 bg-emerald-500/12 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative container mx-auto px-4">
-          <div className={`text-center max-w-4xl mx-auto transition-all duration-700 ${isVisible ? 'animate-slide-up' : 'opacity-0'}`}>
+          <div className="text-center max-w-4xl mx-auto transition-all duration-700 animate-slide-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-1 text-xs font-mono uppercase tracking-widest text-emerald-300 mb-5">
               <Apple className="w-3.5 h-3.5" />
               Food &amp; Budget Prep
@@ -693,13 +678,13 @@ export default function DietPage() {
             </div>
 
             {/* Fun Extra: Interactive 4-Pint Hydration Tracker */}
-            <div className="surface-card rounded-2xl p-4 sm:p-5 flex items-center gap-4">
+            <div className="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center gap-4">
               <div>
                 <div className="text-[11px] font-mono uppercase tracking-widest text-sky-400">
                   Daily Water Check
                 </div>
                 <div className="text-sm font-semibold text-white mt-0.5">
-                  {pintsLogged} / 4 Pints {pintsLogged >= 3 ? '— Hydrated ✓' : '— Keep drinking'}
+                  {pintsLogged} UK pint{pintsLogged === 1 ? '' : 's'} logged
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
@@ -708,14 +693,15 @@ export default function DietPage() {
                   return (
                     <button
                       key={pint}
+                      aria-pressed={filled}
                       onClick={() => setPintsLogged(pint === pintsLogged ? pint - 1 : pint)}
                       className={`w-10 h-10 rounded-xl border flex flex-col items-center justify-center transition-all ${
                         filled
                           ? 'bg-sky-500/20 border-sky-400 text-sky-300 shadow-lg shadow-sky-500/10'
-                          : 'bg-[#0B0E14] border-white/10 text-slate-600 hover:border-sky-500/40'
+                          : 'bg-[#0B0E14] border-white/10 text-slate-400 hover:border-sky-500/40'
                       }`}
                       title={`Log pint ${pint}`}
-                      aria-label={`Log pint ${pint}`}
+                      aria-label={`Log ${pint}pt of water`}
                     >
                       <Droplets className={`w-4 h-4 ${filled ? 'fill-sky-400/40' : ''}`} />
                       <span className="text-[9px] font-mono">{pint}pt</span>
@@ -768,7 +754,7 @@ export default function DietPage() {
                     Today&apos;s Meals ({planTotals.count} meal{planTotals.count === 1 ? '' : 's'})
                   </h3>
                   <p className="text-sm text-slate-400 mt-1">
-                    Tap &ldquo;Add to Today&apos;s Fuel Plan&rdquo; on any meal below to total your macros, daily £ cost, and copy an Aldi/Lidl shopping list.
+                    Totals count one serving of each selected meal. The shopping list shows full recipe quantities. Your checkout cost will depend on pack sizes.
                   </p>
                 </div>
 
@@ -801,7 +787,7 @@ export default function DietPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setSelectedMealIds([])}
+                      onClick={() => { resetCopy(); setSelectedMealIds([]); }}
                       className="rounded-xl border-white/15 bg-white/5 hover:bg-white/10 text-slate-300"
                       aria-label="Clear selected meals"
                     >
@@ -811,12 +797,18 @@ export default function DietPage() {
                 </div>
               </div>
 
+              {manualList && (
+                <label className="block mt-4 text-sm text-amber-300">
+                  Automatic copy unavailable. Select the list below and copy it manually.
+                  <textarea readOnly value={manualList} onFocus={(event) => event.target.select()} className="mt-2 w-full bg-slate-950 rounded-lg p-3 text-white" rows={6} />
+                </label>
+              )}
               {/* Totals Grid */}
               <div className="relative grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
                 <div className="rounded-xl bg-[#0B0E14] border border-emerald-500/30 p-3.5">
                   <div className="text-[11px] font-mono uppercase text-emerald-400">Est. Daily Cost</div>
                   <div className="font-mono text-2xl sm:text-3xl font-bold text-white mt-0.5">
-                    £{planTotals.cost.toFixed(2)}
+                    £{(planTotals.pence / 100).toFixed(2)}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#0B0E14] border border-white/10 p-3.5">
@@ -845,10 +837,10 @@ export default function DietPage() {
                 </div>
               </div>
 
-              <p className="relative text-[11px] text-slate-500 mt-4 leading-relaxed">
+              <p className="relative text-[11px] text-slate-400 mt-4 leading-relaxed">
                 <strong className="text-slate-400">Personal meal ideas only — not medical or dietetic advice.</strong>{' '}
-                Prices and macro totals are rough UK estimates and vary by brand and shop. Always check food labels for allergens and dietary needs, and consult a doctor or registered dietitian if you have health conditions.{' '}
-                <Link href="/legal" className="text-amber-400/90 hover:underline">
+                These estimates are examples, not daily targets. Prices and nutrition vary by product and portion. Check the pack for cooking instructions, especially for frozen foods. See the <a className="text-amber-300 underline" href="https://www.gov.uk/government/publications/cooking-your-food/cooking-your-food">UK safe cooking guide</a>. Always check food labels for allergens and dietary needs, and consult a doctor or registered dietitian if you have health conditions.{' '}
+                <Link href="/legal" className="text-amber-400/90 underline underline-offset-2">
                   Full disclaimer
                 </Link>
                 .
@@ -896,8 +888,7 @@ export default function DietPage() {
                     Power <span className="text-gradient">Recipes</span>
                   </h2>
                   <p className="text-base sm:text-lg text-slate-400 max-w-3xl mx-auto">
-                    Simple meal ideas with no complicated ingredients. Used Aldi and Lidl ingredients
-                    as suggested by the Aldi and Lidl websites with rough prices. Use common sense when cooking or ask a professional.
+                    Simple meal ideas with example UK supermarket prices. Products and prices can change.
                   </p>
                 </div>
 
@@ -922,19 +913,14 @@ export default function DietPage() {
               <p className="text-lg sm:text-xl text-slate-300 mb-8">
                 Start with a meal that works for your routine.
               </p>
-              <Button
+              <Button asChild
                 size="lg"
                 className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-8 py-6 rounded-full shadow-lg shadow-emerald-500/20 text-base"
-                onClick={() =>
-                  window.open(
-                    'https://www.nutrition.org.uk/creating-a-healthy-diet/eating-healthily-on-a-budget/',
-                    '_blank',
-                    'noopener,noreferrer'
-                  )
-                }
               >
-                <Apple className="mr-2 w-5 h-5" />
-                Start Eating Better
+                <a href="https://www.nutrition.org.uk/creating-a-healthy-diet/eating-healthily-on-a-budget/" target="_blank" rel="noopener noreferrer">
+                  <Apple className="mr-2 w-5 h-5" />
+                  Eating Well on a Budget
+                </a>
               </Button>
             </div>
           </div>

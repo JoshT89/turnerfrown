@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useEffect, useRef } from 'react';
+import Modal from '@/components/Modal';
+import { siteUrl, contactEmail } from '@/lib/site';
+import Link from 'next/link';
 import { X, Copy, Check, MessageSquare, Share2, Mail, Instagram, Send, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -25,7 +27,7 @@ const MESSAGE_TEMPLATES = [
     label: 'Proper Check-In',
     tag: 'Real talk',
     build: (name) =>
-      `Hey ${name || 'mate'}, just checking in properly — how's your head been lately? No need to say you're fine if you're not, always here for a chat or a pint.`,
+      `Hey ${name || 'mate'}, just checking in properly — how's your head been lately? No need to say you're fine if you're not, always here for a chat or a brew.`,
   },
   {
     id: 'train',
@@ -37,95 +39,68 @@ const MESSAGE_TEMPLATES = [
 ];
 
 const JOSH_SUBJECTS = [
-  { id: 'story', label: 'Share My Story', subject: 'Sharing my story — TurnerFrown' },
+  { id: 'feedback', label: 'Site Feedback', subject: 'TurnerFrown website feedback' },
   { id: 'event', label: 'Event / Meetup Idea', subject: 'TurnerFrown Event / Meetup Idea' },
   { id: 'hello', label: 'Just Saying Hi', subject: 'Just saying hi — TurnerFrown' },
 ];
 
-export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate', contextNote = '' }) {
+export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate', contextNote = '', initialTemplate = 'walk' }) {
+  return isOpen ? <CheckIn onClose={onClose} initialTab={initialTab} contextNote={contextNote} initialTemplate={initialTemplate} /> : null;
+}
+
+function CheckIn({ onClose, initialTab, contextNote, initialTemplate }) {
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [selectedTemplate, setSelectedTemplate] = useState(MESSAGE_TEMPLATES[0].id);
+  const [selectedTemplate, setSelectedTemplate] = useState(initialTemplate);
   const [mateName, setMateName] = useState('');
   const [copiedKey, setCopiedKey] = useState(null);
-  const [selectedSubject, setSelectedSubject] = useState(JOSH_SUBJECTS[0]);
-  const [siteUrl, setSiteUrl] = useState('https://turnerfrown.co.uk');
-  const [mounted, setMounted] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState(contextNote ? JOSH_SUBJECTS[1] : JOSH_SUBJECTS[0]);
+  const [error, setError] = useState('');
+  const resetTimer = useRef(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab, isOpen]);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setSiteUrl(window.location.origin);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
-
-  if (!isOpen || !mounted) return null;
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const template = MESSAGE_TEMPLATES.find((t) => t.id === selectedTemplate) || MESSAGE_TEMPLATES[0];
   const messageText = template.build(mateName.trim(), siteUrl);
 
+  const clearFeedback = () => {
+    clearTimeout(resetTimer.current);
+    setCopiedKey(null);
+    setError('');
+  };
+
   const copyText = async (text, key) => {
+    clearFeedback();
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2200);
+      resetTimer.current = setTimeout(() => setCopiedKey(null), 2200);
     } catch {
-      // Fallback for restricted clipboard contexts
-      setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 2200);
+      setError('Copy unavailable. Select the message or email address to copy it manually.');
     }
   };
 
   const handleNativeShare = async () => {
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({
-          title: "TurnerFrown — Men's Fitness, Food & Mental Wellbeing",
-          text: messageText,
-          url: siteUrl,
-        });
-        return;
-      } catch {
-        // User cancelled or unsupported
-      }
+    clearFeedback();
+    try {
+      await navigator.share({ text: messageText });
+    } catch (error) {
+      if (error.name !== 'AbortError') setError('Sharing unavailable. Try Copy Message instead.');
     }
-    copyText(messageText, 'message');
   };
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(messageText)}`;
-  const mailtoUrl = `mailto:josh@turnerfrown.co.uk?subject=${encodeURIComponent(
+  const mailtoUrl = `mailto:${contactEmail}?subject=${encodeURIComponent(
     selectedSubject.subject
   )}&body=${encodeURIComponent(
-    contextNote
-      ? `Hi Josh,\n\nRe: ${contextNote}\n\n`
-      : `Hi Josh,\n\nFound TurnerFrown and wanted to get in touch...\n\n`
+    contextNote && selectedSubject.id === 'event'
+      ? `Hi Josh,\r\n\r\nRe: ${contextNote}\r\n\r\n`
+      : `Hi Josh,\r\n\r\nFound TurnerFrown and wanted to get in touch...\r\n\r\n`
   )}`;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/85 backdrop-blur-md p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Brotherhood and Mate Check-In"
-    >
+  return (
+    <Modal label="Check in or contact Josh" onClose={onClose}>
       <div
-        className="relative w-full max-w-xl rounded-2xl border border-white/15 bg-[#11151C] text-[#F4F2ED] shadow-2xl overflow-hidden animate-scale-in"
+        className="relative w-full max-w-xl rounded-2xl border border-white/15 bg-[#11151C] text-[#F4F2ED] shadow-2xl max-h-[92dvh] overflow-y-auto animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Strip */}
@@ -157,7 +132,8 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
         {/* Tabs */}
         <div className="grid grid-cols-2 gap-2 p-4 pb-0 bg-[#0D1016]">
           <button
-            onClick={() => setActiveTab('mate')}
+            aria-pressed={activeTab === 'mate'}
+            onClick={() => { clearFeedback(); setActiveTab('mate'); }}
             className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition-all ${
               activeTab === 'mate'
                 ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
@@ -168,7 +144,8 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
             Text a Mate
           </button>
           <button
-            onClick={() => setActiveTab('josh')}
+            aria-pressed={activeTab === 'josh'}
+            onClick={() => { clearFeedback(); setActiveTab('josh'); }}
             className={`flex items-center justify-center gap-2 rounded-xl py-2.5 px-4 text-sm font-semibold transition-all ${
               activeTab === 'josh'
                 ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
@@ -180,18 +157,18 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5">
           {activeTab === 'mate' ? (
             <>
               {/* Mate Name Input */}
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
+                <label htmlFor="mate-name" className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">
                   Mate&apos;s Name (optional)
                 </label>
                 <input
-                  type="text"
+                  type="text" id="mate-name" autoComplete="off" spellCheck={false} maxLength={50}
                   value={mateName}
-                  onChange={(e) => setMateName(e.target.value)}
+                  onChange={(e) => { clearFeedback(); setMateName(e.target.value); }}
                   placeholder="e.g. Dave, Sam, Tom..."
                   className="w-full rounded-xl border border-white/10 bg-[#0B0E13] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-500/60 focus:outline-none focus:ring-1 focus:ring-amber-500/40"
                 />
@@ -206,7 +183,8 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
                   {MESSAGE_TEMPLATES.map((item) => (
                     <button
                       key={item.id}
-                      onClick={() => setSelectedTemplate(item.id)}
+                      aria-pressed={selectedTemplate === item.id}
+                      onClick={() => { clearFeedback(); setSelectedTemplate(item.id); }}
                       className={`text-left rounded-xl border p-3 transition-all ${
                         selectedTemplate === item.id
                           ? 'border-amber-500/70 bg-amber-500/10 text-white'
@@ -243,7 +221,8 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
                     )}
                   </button>
                 </div>
-                <p className="text-sm text-slate-200 leading-relaxed">&ldquo;{messageText}&rdquo;</p>
+                <p className="text-sm text-slate-200 [overflow-wrap:anywhere] leading-relaxed select-all">{messageText}</p>
+                <p className="mt-2 text-xs text-slate-400">Opening WhatsApp passes the draft and any name to WhatsApp before you send. The link may appear in browser history.</p>
               </div>
 
               {/* Action Buttons */}
@@ -252,7 +231,7 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 text-sm transition-colors"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 px-4 text-sm transition-colors"
                 >
                   <Send className="w-4 h-4" />
                   WhatsApp
@@ -285,7 +264,7 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
             </>
           ) : (
             <div className="space-y-5">
-              {contextNote && (
+              {contextNote && selectedSubject.id === 'event' && (
                 <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
                   Topic: <span className="font-semibold text-white">{contextNote}</span>
                 </div>
@@ -299,6 +278,7 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
                   {JOSH_SUBJECTS.map((item) => (
                     <button
                       key={item.id}
+                      aria-pressed={selectedSubject.id === item.id}
                       onClick={() => setSelectedSubject(item)}
                       className={`rounded-xl border p-3 text-left text-sm font-semibold transition-all ${
                         selectedSubject.id === item.id
@@ -314,15 +294,16 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
 
               <div className="rounded-xl border border-white/10 bg-[#0B0E13] p-4 space-y-3">
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  TurnerFrown is a personal platform run by Josh. No sign-up forms or tracking — just drop a direct email or follow along on Instagram.
+                  Email opens a draft in your mail app. Check it before sending. For general enquiries only, please leave out private health details. Josh cannot offer urgent support.{' '}
+                  <Link href="/privacy-policy" onClick={onClose} className="underline text-amber-400">Privacy policy</Link>
                 </p>
-                <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <div className="flex flex-col gap-2.5 pt-1">
                   <a
                     href={mailtoUrl}
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 px-4 text-sm transition-colors"
                   >
                     <Mail className="w-4 h-4" />
-                    Email josh@turnerfrown.co.uk
+                    Email {contactEmail}
                   </a>
                   <a
                     href="https://instagram.com/turnerfrown"
@@ -336,8 +317,10 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
                 </div>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0D1016] px-4 py-3">
-                <span className="text-xs text-slate-400 truncate mr-3 font-mono">{siteUrl}</span>
+              <div className="flex items-center flex-wrap gap-3 justify-between rounded-xl border border-white/10 bg-[#0D1016] px-4 py-3">
+                <button onClick={() => copyText(contactEmail, 'email')} className="text-xs text-amber-400 hover:underline">
+                  {copiedKey === 'email' ? 'Email address copied' : 'Copy email address'}
+                </button>
                 <button
                   onClick={() => copyText(siteUrl, 'url')}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 flex-shrink-0"
@@ -357,9 +340,9 @@ export default function MateCheckInModal({ isOpen, onClose, initialTab = 'mate',
               </div>
             </div>
           )}
+          <p role="status" className="text-sm text-amber-300 empty:hidden">{error}</p>
         </div>
       </div>
-    </div>,
-    document.body
+    </Modal>
   );
 }

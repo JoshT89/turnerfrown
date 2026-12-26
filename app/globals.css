@@ -4,6 +4,9 @@
 
 @layer base {
   :root {
+    --font-sans: 'Plus Jakarta Sans Variable';
+    --font-display: 'Barlow Condensed';
+    --font-mono: 'JetBrains Mono Variable';
     --background: 220 20% 5%;
     --foreground: 40 20% 95%;
     --card: 220 18% 9%;
@@ -38,6 +41,7 @@
   }
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     color-scheme: dark;
   }
   body {
@@ -215,4 +219,33 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #374151;
+}
+
+body:has(dialog[open]) { overflow: hidden; }
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 85%);
+  backdrop-filter: blur(8px);
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  button, a.inline-flex {
+    white-space: normal !important;
+    height: auto;
+    min-height: 2.5rem;
+  }
+  main h1 { font-size: clamp(2.5rem, 12vw, 3.75rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

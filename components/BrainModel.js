@@ -41,6 +41,10 @@ export default function BrainModel() {
   const canvasRef = useRef(null);
   const modeRef = useRef('clarity');
   const pointerRef = useRef({ x: 0, y: 0 });
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+  }, []);
   const [mode, setMode] = useState('clarity');
 
   useEffect(() => {
@@ -59,7 +63,7 @@ export default function BrainModel() {
     let rotY = 0;
     let rotX = 0.25;
     let ringAngle = 0;
-    let blendSpiral = 0; // 0 = clarity, 1 = spiral
+    let blendSpiral = modeRef.current === 'spiral' ? 1 : 0; // 0 = clarity, 1 = spiral
     const startTime = performance.now();
 
     const resize = () => {
@@ -104,7 +108,7 @@ export default function BrainModel() {
     };
 
     const render = (now) => {
-      animationId = requestAnimationFrame(render);
+      if (!paused) animationId = requestAnimationFrame(render);
       const t = (now - startTime) * 0.001;
       const isSpiral = modeRef.current === 'spiral';
 
@@ -249,7 +253,7 @@ export default function BrainModel() {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [paused, mode]);
 
   const handlePointerMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -264,7 +268,7 @@ export default function BrainModel() {
         <span className="text-[11px] font-mono uppercase tracking-widest text-sky-400">
           3D Mindset Visualiser
         </span>
-        <span className="text-[11px] font-mono text-slate-500">Move cursor to tilt</span>
+        <button className="text-xs text-sky-300 underline" onClick={() => setPaused(!paused)}>{paused ? 'Play animation' : 'Pause animation'}</button>
       </div>
 
       <div
@@ -274,14 +278,14 @@ export default function BrainModel() {
       >
         <canvas ref={canvasRef} className="w-full h-full block" />
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0A0C10]/85 border border-white/10 text-[11px] font-mono text-slate-200 whitespace-nowrap">
-          {mode === 'spiral' ? 'Anxious Loop — High Noise' : 'Rewired Mind — Locked-In Clarity'}
+          {mode === 'spiral' ? 'Anxious Loop — High Noise' : 'Locked-In Clarity'}
         </div>
       </div>
 
       {/* Mode Switcher */}
       <div className="grid grid-cols-2 gap-2 w-full mt-4">
         <button
-          onClick={() => setMode('spiral')}
+          aria-pressed={mode === 'spiral'} onClick={() => setMode('spiral')}
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-semibold border transition-all ${
             mode === 'spiral'
               ? 'bg-red-500/15 border-red-500/50 text-red-300'
@@ -292,7 +296,7 @@ export default function BrainModel() {
           Anxious Loop
         </button>
         <button
-          onClick={() => setMode('clarity')}
+          aria-pressed={mode === 'clarity'} onClick={() => setMode('clarity')}
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 px-3 text-xs font-semibold border transition-all ${
             mode === 'clarity'
               ? 'bg-sky-500/15 border-sky-500/50 text-sky-300'

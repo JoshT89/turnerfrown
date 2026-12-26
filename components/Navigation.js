@@ -93,7 +93,7 @@ export default function Navigation() {
                 return (
                   <Link
                     key={item.name}
-                    href={item.href}
+                    href={item.href} aria-current={isActive ? 'page' : undefined}
                     className={`px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-200 border ${
                       isActive
                         ? accent.active
@@ -117,15 +117,15 @@ export default function Navigation() {
                 <MessageSquare className="w-3.5 h-3.5 mr-2 text-amber-400" />
                 Text a Mate
               </Button>
-              <Link href="/mental-health">
-                <Button
+              <Button asChild
                   size="sm"
                   className="rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 h-9 shadow-lg shadow-amber-500/15 transition-all"
                 >
+                <Link href="/mental-health">
                   Get Started
                   <ArrowUpRight className="w-4 h-4 ml-1" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
 
             {/* Mobile Menu Button */}
@@ -141,6 +141,7 @@ export default function Navigation() {
                 className="p-2 rounded-lg bg-white/5 border border-white/10 text-slate-200 hover:bg-white/10"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-label="Toggle navigation menu"
+                aria-expanded={isOpen}
               >
                 {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -149,14 +150,14 @@ export default function Navigation() {
 
           {/* Mobile Navigation */}
           {isOpen && (
-            <div className="lg:hidden py-4 border-t border-white/10 animate-fade-in">
+            <div className="max-h-[70dvh] overflow-y-auto lg:hidden py-4 border-t border-white/10 animate-fade-in">
               <div className="flex flex-col space-y-1.5">
                 {navItems.map((item) => {
                   const isActive = pathname === item.href;
                   return (
                     <Link
                       key={item.name}
-                      href={item.href}
+                      href={item.href} aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center justify-between px-4 py-3 rounded-xl font-semibold transition-all border ${
                         isActive
                           ? accent.active
@@ -181,11 +182,11 @@ export default function Navigation() {
                     <MessageSquare className="w-4 h-4 mr-2 text-amber-400" />
                     Text a Mate
                   </Button>
-                  <Link href="/mental-health" onClick={() => setIsOpen(false)}>
-                    <Button className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+                  <Button asChild className="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+                    <Link href="/mental-health" onClick={() => setIsOpen(false)}>
                       Get Started
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>

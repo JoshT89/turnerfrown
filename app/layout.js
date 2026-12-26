@@ -1,44 +1,43 @@
 import './globals.css';
-import { Barlow_Condensed, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-800.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import CookieConsent from '@/components/CookieConsent';
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-});
+import { headers } from 'next/headers';
+import { pageMetadata } from '@/lib/metadata';
+import { siteUrl } from '@/lib/site';
 
 export const metadata = {
-  title: "TurnerFrown - Men's Wellness Platform",
-  description: "A free personal blog sharing Josh's experiences of fitness, food and mental wellbeing.",
+  metadataBase: new URL(siteUrl),
+  ...pageMetadata('/'),
   icons: {
-    icon: '/tflogo.png',
-    apple: '/tflogo.png',
+    icon: '/_next/image?url=%2Ftflogo.png&w=64&q=75',
+    apple: '/_next/image?url=%2Ftflogo.png&w=256&q=75',
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  // Each document must be rendered with its own script nonce.
+  const nonce = (await headers()).get('x-nonce');
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'TurnerFrown',
+    alternateName: 'Turner Frown',
+    url: siteUrl + '/',
+    inLanguage: 'en-GB',
+  };
   return (
-    <html lang="en" className={`dark ${barlowCondensed.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en-GB" className="dark">
       <body className="font-sans bg-[#0A0C10] text-[#F4F2ED] min-h-screen flex flex-col">
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:p-3 focus:bg-amber-400 focus:text-slate-950">Skip to content</a>
         <Navigation />
-        <main className="flex-1">{children}</main>
+        <main id="main" tabIndex={-1} className="flex-1">{children}</main>
         <Footer />
-        <CookieConsent />
       </body>
     </html>
   );
